@@ -173,10 +173,13 @@ function paintCastle(t) {
   let centre = 250 - 14*front;
   const point = ([x,y],h) => [centre + scale*((x-1.87)*c-(y+.25)*s),
     base + scale*((x*s+y*c)*depth - (h-4.9)*up) + front*Math.max(0,h-4.9)*.38];
-  // Keep the camera smooth while the frame, gallery, roofs and crown rise in four quick beats.
-  if (t >= 2.2 && t < 6.4) {
-    const stops = [2.2, 3.46, 4.28, 5.5, 6.4];
-    const beat = (t - 2.2) / 1.05;
+  // Let the first columns accelerate, then give the upper storeys three quick beats.
+  if (t >= 2.2 && t < 3.25) {
+    const u = (t - 2.2) / 1.05;
+    t = mix(2.2, 3.46, u * (.45 + .55 * u));
+  } else if (t >= 3.25 && t < 6.4) {
+    const stops = [3.46, 4.28, 5.5, 6.4];
+    const beat = (t - 3.25) / 1.05;
     const i = Math.floor(beat);
     t = mix(stops[i], stops[i+1], 1 - (1 - (beat-i)) ** 2);
   }
@@ -434,10 +437,11 @@ function animateCastle() {
   tossPaper(duration);
   openKeep(0);
   function render() {
-    // Compress only construction (1.77–2.94s). Keep the sheet and front reveal at their original pace.
+    // Construction (1.77–2.94s): 450ms for the frame, then 240ms per beat.
     const phase = title.currentTime / duration;
     const t = phase < .295 ? mix(0, 2.2, phase / .295)
-      : phase < .49 ? mix(2.2, 6.4, (phase - .295) / .195)
+      : phase < .37 ? mix(2.2, 3.25, (phase - .295) / .075)
+      : phase < .49 ? mix(3.25, 6.4, (phase - .37) / .12)
       : mix(6.4, 10.2, (phase - .49) / .51);
     if (t >= 1.8) paintCastle(Math.min(t, 7.22));
     if (phase >= .625) openKeep(phase);
