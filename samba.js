@@ -102,7 +102,7 @@ function tossPaper(duration) {
         transform: `translate(${x}cqw,${y}cqh) rotate(${side * (i * 37 + t * 680)}deg) rotateX(${t * 950}deg)`,
         opacity: Math.min(1, 6 * (1 - t))
       };
-    }), { delay: duration * .859 + i % 7 * 55, duration: 1830 + i % 9 * 125 });
+    }), { delay: duration - 846 + i % 7 * 55, duration: 1830 + i % 9 * 125 });
     flight.onfinish = () => piece.remove();
   }
 }
@@ -173,7 +173,7 @@ function paintCastle(t) {
   let centre = 250 - 14*front;
   const point = ([x,y],h) => [centre + scale*((x-1.87)*c-(y+.25)*s),
     base + scale*((x*s+y*c)*depth - (h-4.9)*up) + front*Math.max(0,h-4.9)*.38];
-  // Let the first columns accelerate, then give the upper storeys three quick beats.
+  // Ease into the gallery, then finish the roofs and crown in two quick beats.
   if (t >= 2.2 && t < 3.25) {
     const u = (t - 2.2) / 1.05;
     t = mix(2.2, 3.46, u * (.45 + .55 * u));
@@ -181,7 +181,8 @@ function paintCastle(t) {
     const stops = [3.46, 4.28, 5.5, 6.4];
     const beat = (t - 3.25) / 1.05;
     const i = Math.floor(beat);
-    t = mix(stops[i], stops[i+1], 1 - (1 - (beat-i)) ** 2);
+    const u = beat - i;
+    t = mix(stops[i], stops[i+1], i === 0 ? u : 1 - (1 - u) ** 2);
   }
   ctx.clearRect(0,0,modelCanvas.width,modelCanvas.height);
   ctx.save();
@@ -411,8 +412,8 @@ function paintCastle(t) {
 // Open the same facade that just rotated into view. Only the interior is SVG.
 const aperture = stage.querySelector('#aperture rect');
 const leftJamb = stage.querySelector('.left-jamb'), rightJamb = stage.querySelector('.right-jamb');
-function openKeep(phase) {
-  const u = Math.max(0, Math.min(1, (phase - .625) / .105));
+function openKeep(seconds) {
+  const u = Math.max(0, Math.min(1, (seconds - 4.35) / .63));
   const angle = u * (2 - u) * Math.PI / 2;
   const width = u === 1 ? 0 : Math.cos(angle), depth = Math.sin(angle);
   const edge = 119 + 131 * width;
@@ -437,15 +438,16 @@ function animateCastle() {
   tossPaper(duration);
   openKeep(0);
   function render() {
-    // Construction (1.77–2.94s): 450ms for the frame, then 240ms per beat.
-    const phase = title.currentTime / duration;
-    const t = phase < .295 ? mix(0, 2.2, phase / .295)
-      : phase < .37 ? mix(2.2, 3.25, (phase - .295) / .075)
-      : phase < .49 ? mix(3.25, 6.4, (phase - .37) / .12)
-      : mix(6.4, 10.2, (phase - .49) / .51);
+    // Give the open gallery 840ms before the two 240ms roof beats.
+    const seconds = title.currentTime / 1000;
+    const t = seconds < 1.77 ? mix(0, 2.2, seconds / 1.77)
+      : seconds < 2.22 ? mix(2.2, 3.25, (seconds - 1.77) / .45)
+      : seconds < 3.06 ? mix(3.25, 4.3, (seconds - 2.22) / .84)
+      : seconds < 3.54 ? mix(4.3, 6.4, (seconds - 3.06) / .48)
+      : mix(6.4, 10.2, (seconds - 3.54) / 3.06);
     if (t >= 1.8) paintCastle(Math.min(t, 7.22));
-    if (phase >= .625) openKeep(phase);
-    if (phase < .73 && stage.classList.contains('opening')) castleFrame = requestAnimationFrame(render);
+    if (seconds >= 4.35) openKeep(seconds);
+    if (seconds < 4.98 && stage.classList.contains('opening')) castleFrame = requestAnimationFrame(render);
   }
   render();
 }

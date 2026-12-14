@@ -206,7 +206,7 @@ main { overflow: clip }
 .foldout, .raising, .azuchi .opening-section { display: none }
 .azuchi :is(.mist,.gleam) { opacity: 0 }
 @media (prefers-reduced-motion: no-preference) {
-  .opening { --intro: 6s; --keep: min(85cqw,56cqh) }
+  .opening { --intro: 6.6s; --keep: min(85cqw,56cqh) }
   .opening h1 { animation: title-in var(--intro) both }
   .opening .foldout {
     display: flex; position: absolute; left: 50%; top: calc(35% + var(--keep) * .486);
@@ -234,60 +234,60 @@ main { overflow: clip }
   .opening .samba-logo { pointer-events: none }
 }
 @keyframes title-in {
-  0%,13.68% { top: 45%; left: 50%; rotate: 0deg }
+  0%,12.436% { top: 45%; left: 50%; rotate: 0deg }
   0% { scale: .88 }
-  6.84% { scale: 1.03 }
-  15.04% { scale: 1 }
-  20.52%,89.05% { top: 23%; left: 50%; rotate: -3deg; scale: .76 }
-  97.26% { scale: 1.02 }
+  6.218% { scale: 1.03 }
+  13.673% { scale: 1 }
+  18.655%,90.045% { top: 23%; left: 50%; rotate: -3deg; scale: .76 }
+  97.509% { scale: 1.02 }
 }
 @keyframes paper-open {
-  0%,13.68% { opacity: 0; transform: translateY(15%) scale(.13) rotate(10deg) }
-  16.41% { opacity: 1 }
-  21.88%,24.62% { opacity: 1; transform: rotate(-5deg) }
-  25.44%,100% { opacity: 0; transform: rotate(-5deg) }
+  0%,12.436% { opacity: 0; transform: translateY(15%) scale(.13) rotate(10deg) }
+  14.918% { opacity: 1 }
+  19.891%,22.382% { opacity: 1; transform: rotate(-5deg) }
+  23.127%,100% { opacity: 0; transform: rotate(-5deg) }
 }
 @keyframes unfold {
-  0%,15.04% { transform: rotateY(var(--fold)); filter: brightness(.65) }
-  23.25%,100% { transform: rotateY(0deg); filter: brightness(1) }
+  0%,13.673% { transform: rotateY(var(--fold)); filter: brightness(.65) }
+  21.136%,100% { transform: rotateY(0deg); filter: brightness(1) }
 }
 @keyframes frame-in {
-  0%,24.21%,98%,100% { opacity: 0 }
-  24.62%,92% { opacity: 1 }
+  0%,22.009%,98.182%,100% { opacity: 0 }
+  22.382%,92.727% { opacity: 1 }
 }
 @keyframes backdrop-in {
-  0%,92% { opacity: 0 }
-  98%,100% { opacity: 1 }
+  0%,92.727% { opacity: 0 }
+  98.182%,100% { opacity: 1 }
 }
 @keyframes castle-in {
-  0%,85.5% { color: var(--ink); left: 50%; top: 35%; width: var(--keep); opacity: 1; animation-timing-function: cubic-bezier(.46,0,.18,1) }
+  0%,86.818% { color: var(--ink); left: 50%; top: 35%; width: var(--keep); opacity: 1; animation-timing-function: cubic-bezier(.46,0,.18,1) }
 }
 @keyframes section-in {
-  0%,61% { opacity: 0 }
-  62%,92% { opacity: 1 }
-  98%,100% { opacity: 0 }
+  0%,64.545% { opacity: 0 }
+  65.455%,92.727% { opacity: 1 }
+  98.182%,100% { opacity: 0 }
 }
 @keyframes light-in {
-  0%,63% { opacity: .42 }
-  72%,100% { opacity: 0 }
+  0%,66.364% { opacity: .42 }
+  74.545%,100% { opacity: 0 }
 }
 @keyframes mist-in {
-  0%,53.46% { opacity: 0; transform: scaleX(1.3) }
-  61.67%,83% { opacity: 1; transform: scaleX(1) }
-  93.16%,100% { opacity: 0 }
+  0%,57.691% { opacity: 0; transform: scaleX(1.3) }
+  65.155%,84.545% { opacity: 1; transform: scaleX(1) }
+  93.782%,100% { opacity: 0 }
 }
 @keyframes gleam-in {
-  0%,58.93% { opacity: 0; transform: scale(.52) }
-  68%,83% { opacity: 1; transform: scale(1) }
-  91.79%,100% { opacity: 0; transform: scale(1.22) }
+  0%,62.664% { opacity: 0; transform: scale(.52) }
+  70.909%,84.545% { opacity: 1; transform: scale(1) }
+  92.536%,100% { opacity: 0; transform: scale(1.22) }
 }
 @keyframes on-stage {
-  0%,89.05% { opacity: 0; translate: 0 32% }
-  95.89% { opacity: 1; translate: 0 -2% }
+  0%,90.045% { opacity: 0; translate: 0 32% }
+  96.264% { opacity: 1; translate: 0 -2% }
   100% { opacity: 1; translate: 0 0 }
 }
-@keyframes paper-in { 0%,47.23% { opacity: 0 } 56.19%,100% { opacity: 1 } }
-@keyframes invite-in { 0%,90.42% { opacity: 0 } 100% { opacity: 1 } }
+@keyframes paper-in { 0%,52.027% { opacity: 0 } 60.173%,100% { opacity: 1 } }
+@keyframes invite-in { 0%,91.291% { opacity: 0 } 100% { opacity: 1 } }
 @keyframes unpack { from { transform: scale(.86); opacity: 0 } }
 @font-face { font-family: Festival; src: url("assets/dela-lower.woff2") format("woff2"); font-display: swap }
 :is(.notice,.goal,.dance,.journal,.press,.cast,.story,.faq,footer) { --display: Festival,Dela,"Hiragino Sans",sans-serif }
@@ -556,14 +556,15 @@ details[open]>summary:after { transform: rotate(45deg) }
   background: repeating-conic-gradient(from 12deg at 55% 63%,#fff1 0 9deg,transparent 9deg 18deg),var(--blue); border: 1.3cqw solid white;
 }
 .portrait img { position: absolute; width: 113%; left: -13%; top: -9%; rotate: 4deg; filter: drop-shadow(1cqw 1.5cqw var(--ink)) }
-.trio { clip-path: polygon(0 0,100% 0,100% 100%,0 90%) }
-.trio:before { scale: -1 1; background-color: #ed441f; rotate: 8deg }
-.trio img:first-child { clip-path: url(#raise); width: 65%; left: -12%; top: 8%; rotate: -9deg; filter: url(#indigo-stage) brightness(1.16) }
-.trio img:nth-child(2) { clip-path: url(#step); width: 88%; left: 26%; top: 10%; rotate: 3deg; filter: url(#indigo-stage) brightness(1.18) }
-.trio img:last-child { width: 75%; top: -1%; left: 12%; rotate: -4deg; filter: url(#indigo) drop-shadow(.8cqw 1cqw #0b24585e) }
+.trio { margin-inline: -4%; clip-path: polygon(0 0,100% 0,100% 100%,0 90%) }
+.trio:before { inset-inline: 6.5%; scale: -1 1; background-color: #ed441f; rotate: 8deg }
+.trio img:first-child { clip-path: url(#raise); width: 50%; left: -5%; top: 14%; rotate: 5deg; filter: url(#indigo-stage) brightness(1.16) }
+.trio img:nth-child(2) { clip-path: url(#step); width: 72%; left: 33%; top: 14%; rotate: -6deg; filter: url(#indigo-stage) brightness(1.18) }
+.trio img:last-child { width: 69.45%; top: -1%; left: 15%; rotate: -4deg; filter: url(#indigo) drop-shadow(.8cqw 1cqw #0b24585e) }
 .cast h3 { display: inline-block; position: relative; margin-top: -10%; padding: .35em .7em .46em; background: var(--ink); color: white; font-size: 7.25cqw; rotate: -4deg; box-shadow: .12em .14em white; letter-spacing: -.065em; white-space: nowrap }
 .cast article:last-child h3 { rotate: 4deg; font-size: 6.68cqw }
 .cast .caption { margin: 2em 0 .65em; color: var(--blue); font-size: clamp(14px,3.6cqw,21px) }
+.cast .line-link { color: var(--blue); text-decoration: underline; text-underline-offset: .22em }
 .cast article p:last-child { width: 87%; text-align: left; margin: auto; font-size: clamp(14px,3.1cqw,18px); line-height: 1.95 }
 .story {
   --surface: var(--ink); padding: var(--gap) 0;
@@ -572,6 +573,7 @@ details[open]>summary:after { transform: rotate(45deg) }
 .story-grid { align-items: center; gap: 0 6%; grid-template-columns: 46% 48% }
 .story .caption { color: var(--ink); width: fit-content; padding: .35em .65em; rotate: -3deg; background: var(--sun); letter-spacing: 0 }
 .story h2 { font-size: clamp(50px,8.6vw,119px); margin: .22em 0 .13em; letter-spacing: 0; text-shadow: .04em .06em var(--blue) }
+.story-copy p + p { margin-top: .7em }
 .story rt { font: 800 .17em/1 sans-serif; letter-spacing: .25em; text-shadow: none }
 .story h3 { color: var(--sun); font-size: clamp(22px,2.4vw,34px); margin: 1em 0 .5em }
 .story p:not(.caption) { line-height: 2; font-size: clamp(15px,1.29vw,19px) }
@@ -592,7 +594,7 @@ details[open]>summary:after { transform: rotate(45deg) }
 .facade { color: var(--ink); background: white }
 .plan-link:hover,.facade:hover { background: var(--blue); color: white }
 .faq { display: grid; grid-template-columns: 34% 1fr; column-gap: 5%; padding: var(--gap) 0 calc(var(--gap) + var(--edge)) }
-.faq-title { grid-row: 1/4; align-self: center; color: var(--blue); rotate: -5deg; text-shadow: .12em .16em var(--sun) }
+.faq-title { grid-row: 1/8; align-self: center; color: var(--blue); rotate: -5deg; text-shadow: .12em .16em var(--sun) }
 .faq-title:before { content: "Q&A"; font: 400 clamp(44px,7vw,120px)/1.1 var(--display); letter-spacing: -.07em; color: var(--ink); text-shadow: .04em .06em var(--sun) }
 .faq details[open] summary { color: var(--blue) }
 .faq details p { padding-left: 2.5em; position: relative }
@@ -604,7 +606,7 @@ details[open]>summary:after { transform: rotate(45deg) }
 .faq summary:before { content: "Q"; font: 22px var(--display); color: var(--red) }
 .faq summary:after, .credits summary:after { margin-left: auto }
 .faq details p,.credits p { font-size: 15px; padding-bottom: 20px }
-.faq details a { text-decoration: underline; color: var(--blue) }
+.faq details a, .credits a { text-decoration: underline; color: var(--blue) }
 footer { --surface: var(--sun); padding: var(--gap) 0 25px; overflow: clip; overflow-clip-margin: var(--edge) }
 footer .wrap { position: relative }
 .encore { display: block; width: min(68%,570px); margin: 5vw auto; rotate: -4deg; transition: rotate .25s }
