@@ -169,8 +169,10 @@ function paintCastle(t) {
   const zoom = Math.min(1.32,stage.clientWidth / modelCanvas.clientWidth * 1.52);
   const scale = (8.48 + .86*tilt - .27*rise + 2.58*front) * (1 + (zoom-1)*closeUp);
   const base = 243 + 66*tilt + 80*rise - 13*front - closeUp*30 - 15*lookIn;
-  const point = ([x,y],h) => [250 + scale*((x-1.87)*c-(y+.25)*s) + front*13,
-    base + scale*((x*s+y*c)*depth - (h-4.9)*up)];
+  // Centre each storey as a unit so the columns stay vertical when the view turns.
+  let centre = 250 - 14*front;
+  const point = ([x,y],h) => [centre + scale*((x-1.87)*c-(y+.25)*s),
+    base + scale*((x*s+y*c)*depth - (h-4.9)*up) + front*Math.max(0,h-4.9)*.38];
   // Keep the camera smooth while the frame, gallery, roofs and crown rise in four quick beats.
   if (t >= 2.2 && t < 6.4) {
     const stops = [2.2, 3.46, 4.28, 5.5, 6.4];
@@ -365,6 +367,7 @@ function paintCastle(t) {
     const ring=outlines[i], z=floors[i], top=floors[i+1];
     const start=[2.24,2.86,3.48,4.32,4.88,5.51][i], cover=[3.94,4.23,4.54,4.87,5.32,5.92][i];
     if (t<start) break;
+    centre = 250 + front * [-14,-9,9,9,22,22][i];
     const wall=ease(cover,cover+.35);
     if (wall<1) {
       const floor=ease(start-.06,start+.12);
@@ -402,12 +405,27 @@ function paintCastle(t) {
   ctx.restore();
 }
 
+// Project two hinged leaves in SVG coordinates. The wooden edges turn into view as the faces narrow.
+const leftLeaf = stage.querySelector('.left-leaf'), rightLeaf = stage.querySelector('.right-leaf');
+const leftJamb = stage.querySelector('.left-jamb'), rightJamb = stage.querySelector('.right-jamb');
+function openKeep(phase) {
+  const u = Math.max(0, Math.min(1, (phase - .625) / .105));
+  const angle = u * (2 - u) * Math.PI / 2;
+  const width = u === 1 ? 0 : Math.cos(angle), depth = Math.sin(angle);
+  const edge = 119 + 131 * width;
+  leftLeaf.setAttribute('transform', 'translate(119 0) scale(' + width + ' 1) translate(-119 0)');
+  rightLeaf.setAttribute('transform', 'translate(381 0) scale(' + width + ' 1) translate(-381 0)');
+  leftJamb.setAttribute('transform', 'translate(' + edge + ' 0) scale(' + depth + ' 1)');
+  rightJamb.setAttribute('transform', 'translate(' + (500-edge) + ' 0) scale(' + -depth + ' 1)');
+}
+
 let castleFrame;
 function animateCastle() {
   const title = stage.querySelector('h1').getAnimations().find(a => a.animationName === 'title-in');
   if (!title) return;
   const duration = title.effect.getTiming().duration;
   tossPaper(duration);
+  openKeep(0);
   function render() {
     // Compress only construction (1.77–2.94s). Keep the sheet and front reveal at their original pace.
     const phase = title.currentTime / duration;
@@ -415,7 +433,8 @@ function animateCastle() {
       : phase < .49 ? mix(2.2, 6.4, (phase - .295) / .195)
       : mix(6.4, 10.2, (phase - .49) / .51);
     if (t>=1.8 && t<7.6) paintCastle(t);
-    if (t<7.6 && stage.classList.contains('opening')) castleFrame = requestAnimationFrame(render);
+    if (phase >= .625) openKeep(phase);
+    if (phase < .73 && stage.classList.contains('opening')) castleFrame = requestAnimationFrame(render);
   }
   render();
 }

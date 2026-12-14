@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#ffda26">
 <title>信長サンバ｜安土城築城450年</title>
 <meta name="description" content="安土と近江を、歌って踊って。信長サンバの振り付け、出演予定と記録、1,000人踊りの参加人数をご紹介します。">
-<link rel="stylesheet" href="samba.css?v=build4">
-<script src="samba.js?v=build4" defer></script>
+<link rel="stylesheet" href="samba.css?v=open5">
+<script src="samba.js?v=open5" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">本文へ</a>
@@ -106,8 +106,17 @@
             <linearGradient id="lightwell" x2="0" y2="1">
               <stop stop-color="#fffbe2"/><stop offset=".58" stop-color="#ffda26"/><stop offset="1" stop-color="#f89a1e"/>
             </linearGradient>
-            <clipPath id="left-panel"><rect x="104" y="208" width="146.5" height="267"/></clipPath>
-            <clipPath id="right-panel"><rect x="250" y="208" width="146" height="267"/></clipPath>
+            <clipPath id="left-panel"><rect x="119" y="211" width="131.5" height="261"/></clipPath>
+            <clipPath id="right-panel"><rect x="250" y="211" width="131" height="261"/></clipPath>
+            <linearGradient id="jamb-shadow">
+              <stop stop-color="#071738" stop-opacity=".54"/><stop offset="1" stop-color="#071738" stop-opacity="0"/>
+            </linearGradient>
+            <g id="jamb" stroke="none">
+              <path d="M0 212H31V471H0Z" fill="url(#jamb-shadow)"/>
+              <path d="M0 211 11 217V465L0 471Z" fill="#d84519" stroke="currentColor" stroke-width="3"/>
+              <path d="M2 215V466" stroke="#ffcc52" stroke-width="3"/>
+              <path fill="currentColor" d="M0 266H12V274H0ZM0 328H12V336H0ZM0 377H12V386H0Z"/>
+            </g>
             <g id="gallery">
               <path fill="#d3ebff" d="M144 0H188V53H144Z"/>
               <path stroke-width="2" d="M145 9H187M154 9V50M178 9V50M165 9V50"/>
@@ -226,9 +235,18 @@
             <path stroke="var(--sun)" stroke-width="3" d="M205 55H295"/>
           </g>
           </g>
-          <use class="interior" href="#cross-section" transform="translate(-37.5 0) scale(1.15 1)"/>
-          <g class="door left"><use href="#elevation" clip-path="url(#left-panel)"/></g>
-          <g class="door right"><use href="#elevation" clip-path="url(#right-panel)"/></g>
+          <g class="opening-section">
+            <use href="#cross-section" transform="translate(-37.5 0) scale(1.15 1)"/>
+            <rect class="well-shade" x="120" y="214" width="260" height="255" stroke="none" fill="var(--ink)"/>
+            <g class="left-leaf">
+              <use href="#elevation" clip-path="url(#left-panel)"/>
+            </g>
+            <g class="right-leaf">
+              <use href="#elevation" clip-path="url(#right-panel)"/>
+            </g>
+            <use class="left-jamb" href="#jamb"/>
+            <use class="right-jamb" href="#jamb"/>
+          </g>
           </g>
           <g class="mist" fill="none" stroke="var(--paper)" stroke-width="13" stroke-linecap="round">
             <use href="#kasumi" transform="translate(-59 405)"/>
