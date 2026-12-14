@@ -405,16 +405,23 @@ function paintCastle(t) {
   ctx.restore();
 }
 
-// Project two hinged leaves in SVG coordinates. The wooden edges turn into view as the faces narrow.
-const leftLeaf = stage.querySelector('.left-leaf'), rightLeaf = stage.querySelector('.right-leaf');
+// Open the same facade that just rotated into view. Only the interior is SVG.
+const aperture = stage.querySelector('#aperture rect');
 const leftJamb = stage.querySelector('.left-jamb'), rightJamb = stage.querySelector('.right-jamb');
 function openKeep(phase) {
   const u = Math.max(0, Math.min(1, (phase - .625) / .105));
   const angle = u * (2 - u) * Math.PI / 2;
   const width = u === 1 ? 0 : Math.cos(angle), depth = Math.sin(angle);
   const edge = 119 + 131 * width;
-  leftLeaf.setAttribute('transform', 'translate(119 0) scale(' + width + ' 1) translate(-119 0)');
-  rightLeaf.setAttribute('transform', 'translate(381 0) scale(' + width + ' 1) translate(-381 0)');
+  aperture.setAttribute('x', edge);
+  aperture.setAttribute('width', 500 - 2*edge);
+  if (width > 0 && width < 1) {
+    // The canvas has a 125 × 66 margin around the elevation and two pixels per unit.
+    const panel = 131 * 2, height = 261 * 2;
+    const x = (119 + 125) * 2, y = (211 + 66) * 2;
+    ctx.drawImage(modelCanvas, x,y,panel,height, x,y,panel*width,height);
+    ctx.drawImage(modelCanvas, x+panel,y,panel,height, x+panel*(2-width),y,panel*width,height);
+  }
   leftJamb.setAttribute('transform', 'translate(' + edge + ' 0) scale(' + depth + ' 1)');
   rightJamb.setAttribute('transform', 'translate(' + (500-edge) + ' 0) scale(' + -depth + ' 1)');
 }
@@ -432,7 +439,7 @@ function animateCastle() {
     const t = phase < .295 ? mix(0, 2.2, phase / .295)
       : phase < .49 ? mix(2.2, 6.4, (phase - .295) / .195)
       : mix(6.4, 10.2, (phase - .49) / .51);
-    if (t>=1.8 && t<7.6) paintCastle(t);
+    if (t >= 1.8) paintCastle(Math.min(t, 7.22));
     if (phase >= .625) openKeep(phase);
     if (phase < .73 && stage.classList.contains('opening')) castleFrame = requestAnimationFrame(render);
   }
