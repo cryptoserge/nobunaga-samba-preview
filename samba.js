@@ -64,7 +64,7 @@ const logo = stage.querySelector('.samba-logo');
 const beatMs = 400;
 
 const scatter = stage.querySelector('.confetti');
-const colors = ['var(--red)', 'white', 'var(--blue)'];
+const colors = ['var(--red)', 'white', 'var(--blue)', '#e49308', 'var(--blue)', 'var(--red)', '#fff8a8'];
 // Each resting position has a portrait counterpart to leave the lettering clear.
 const positions = [
   [2,29, 3,39], [8,81, 7,77], [31,12, 31,9], [40,49, 34,46],
@@ -73,12 +73,14 @@ const positions = [
   [13,15, 18,42], [59,44, 52,41], [84,17, 96,38], [25,56, 79,16],
   [7,53, 13,64], [55,20, 28,62], [91,67, 90,46], [22,54, 45,16],
   [5,91, 2,24], [33,71, 94,61], [62,16, 76,9], [18,88, 94,71],
-  [34,87, 29,40], [74,31, 3,68], [97,59, 79,57], [3,18, 64,8]
+  [34,87, 29,40], [74,31, 3,68], [97,59, 79,57], [3,18, 64,8],
+  [6,38, 11,33], [17,89, 94,52], [35,64, 17,51], [49,19, 88,32],
+  [72,10, 49,10], [91,39, 39,42], [86,66, 83,48], [64,24, 9,56]
 ];
 positions.forEach(([x, y, portraitX, portraitY], i) => {
   const paper = document.createElement('i');
   paper.style.cssText = `--x:${x}%;--y:${y}%;--px:${portraitX}%;--py:${portraitY}%;
-    --fill:${colors[i % 3]};--angle:${i * 71 + 23}deg;--drift:${i % 2 ? -120 : 145}px;
+    --fill:${colors[i % colors.length]};--angle:${i * 71 + 23}deg;--drift:${i % 2 ? -120 : 145}px;
     --speed:${3 + i % 6 * .43}s;--phase:${-i * .77}s`;
   scatter.append(paper);
 });
@@ -86,12 +88,16 @@ positions.forEach(([x, y, portraitX, portraitY], i) => {
 // Fire from both wings as the performers arrive, then let the last pieces fall.
 function tossPaper(duration) {
   scatter.querySelectorAll('b').forEach(piece => piece.remove());
-  for (let i = 0; i < 54; i++) {
+  for (let i = 0; i < 76; i++) {
     const piece = document.createElement('b');
     const side = i % 2 ? 1 : -1;
-    const span = 8 + i * 29 % 62;
-    const rise = 25 + i * 43 % 45;
-    piece.style.background = colors[i % colors.length];
+    const opening = i < 16;
+    const span = opening ? 6 + i * 7 % 20 : 8 + i * 29 % 62;
+    const rise = opening ? 22 + i * 7 % 28 : 25 + i * 43 % 50;
+    const delay = duration - (opening ? 1890 : 846) + i % 7 * 55;
+    const speed = 1830 + i % 9 * 125;
+    piece.style.cssText = `--fill:${colors[i % colors.length]};--phase:${delay}ms;--speed:${speed}ms`;
+    if (opening) piece.style.top = '61%';
     piece.style.left = side > 0 ? '-2%' : '102%';
     scatter.append(piece);
     const flight = piece.animate(Array.from({ length: 17 }, (_, step) => {
@@ -102,7 +108,7 @@ function tossPaper(duration) {
         transform: `translate(${x}cqw,${y}cqh) rotate(${side * (i * 37 + t * 680)}deg) rotateX(${t * 950}deg)`,
         opacity: Math.min(1, 6 * (1 - t))
       };
-    }), { delay: duration - 846 + i % 7 * 55, duration: 1830 + i % 9 * 125 });
+    }), { delay, duration: speed });
     flight.onfinish = () => piece.remove();
   }
 }
@@ -150,7 +156,7 @@ const outlines = [
   [[-3.18,-3.18],[3.18,-3.18],[3.18,3.18],[-3.18,3.18]]
 ];
 // Widen the atrium slightly so the gallery and stage remain legible on phones.
-const atrium = [[-7.4,-5],[7.4,-5],[7.4,5],[-7.4,5]];
+const atrium = [[-8.4,-6.35],[8.4,-6.35],[8.4,6.35],[-8.4,6.35]];
 const navy = '#0b2458', gold = '#ffda26', vermilion = '#e53414', ivory = '#fff9e8';
 const mix = (a,b,k) => a + (b - a) * k;
 const between = (a,b,k) => [mix(a[0],b[0],k),mix(a[1],b[1],k)];
@@ -161,8 +167,8 @@ function paintCastle(t) {
     return u*u*(3-2*u);
   };
   const tilt = ease(1.9,2.64), rise = ease(3.4,6.1), front = ease(6.32,7.22);
-  const lookIn = ease(2.55,3.66) * (1-ease(3.88,4.94));
-  const pitch = (90 - 44*tilt - 28*rise - 18*front + 11*lookIn) * Math.PI/180;
+  const lookIn = ease(2.55,3.38) * (1-ease(3.86,4.94));
+  const pitch = (90 - 44*tilt - 28*rise - 18*front + 21*lookIn) * Math.PI/180;
   const yaw = (-5 - 23*tilt - 5*rise) * (1-front) * Math.PI/180;
   const c = Math.cos(yaw), s = Math.sin(yaw), up = Math.cos(pitch), depth = Math.sin(pitch);
   const closeUp = ease(2.21,2.99) * (1-ease(4.13,6.88));
@@ -277,6 +283,16 @@ function paintCastle(t) {
   // The central pagoda descends with the basement, inside the open well.
   if (t>2.2 && t<4.95) {
     const k=ease(2.2,2.69), z=4.9-4*ease(3.97,4.57);
+    // Keep the bottom of the well distinct from the paper and tatami above it.
+    ctx.save();
+    ctx.globalAlpha = k;
+    const [cx,cy] = point([0,0],4.9);
+    const pool = ctx.createRadialGradient(cx,cy,0,cx,cy,scale*7);
+    pool.addColorStop(0,'#fff7b4');
+    pool.addColorStop(.56,'#fd9e26');
+    pool.addColorStop(1,navy);
+    flat(atrium,4.9,pool);
+    ctx.restore();
     const baseRing = expand(outlines[5],.54*k);
     flat(expand(baseRing,1.37),z,navy);
     walls(baseRing,z,z+3.2*k,vermilion,true);
@@ -325,13 +341,29 @@ function paintCastle(t) {
     ctx.restore();
     ctx.save();
     ctx.globalAlpha = amount;
+    if (i < 3) {
+      const light = ease(2.75,3.36) * (1-ease(4.12,4.39));
+      const edge = [...atrium,atrium[0]].map(p=>point(p,z));
+      path(edge,null,navy,6);
+      path(edge,null,gold,2.8);
+      if (light) {
+        ctx.save();
+        ctx.globalAlpha *= light;
+        ctx.shadowColor = '#ffb800';
+        ctx.shadowBlur = 14;
+        ctx.setLineDash([85,850]);
+        ctx.lineDashOffset = -(t-2.75)*420;
+        path(edge,null,'#fffdeb',5);
+        ctx.restore();
+      }
+    }
     if (i===1) {
-      flat([[2.2,-5],[7.4,-5],[7.4,0],[2.2,0]],z,'#e8b378');
-      for(let x=3;x<7.4;x+=.85) line(point([x,-5],z),point([x,0],z),'#9d532a',1);
-      lip([2.2,0],[7.4,0]);
-      lip([2.2,-5],[2.2,0]);
-      line(point([2.2,0],z),point([7.4,0],z),vermilion,3);
-      for(const y of [-.22,-4.6]) line(point([3.1,y],z-.4),point([7.4,y],z-2.8),navy,3.5);
+      flat([[2.8,-6.35],[8.4,-6.35],[8.4,0],[2.8,0]],z,'#e8b378');
+      for(let x=3.4;x<8.4;x+=.85) line(point([x,-6.35],z),point([x,0],z),'#9d532a',1);
+      lip([2.8,0],[8.4,0]);
+      lip([2.8,-6.35],[2.8,0]);
+      line(point([2.8,0],z),point([8.4,0],z),vermilion,3);
+      for(const y of [-.22,-4.6]) line(point([3.1,y],z-.4),point([8.4,y],z-2.8),navy,3.5);
     }
     if (i===2) {
       const rail = (edge,h) => {
@@ -339,10 +371,10 @@ function paintCastle(t) {
         for (const k of [.48,1]) path(edge.map(p=>point(p,z+h*k)),null,k===1?vermilion:navy,k===1?3.6:1.7);
       };
       rail(rim.slice(0,4),amount);
-      flat([[-7.4,-3.3],[7.4,-3.3],[7.4,-1.9],[-7.4,-1.9]],z,'#d9975c');
-      for(let x=-7;x<7.4;x+=.76) line(point([x,-3.3],z),point([x,-1.9],z),'#874528',1);
-      lip([-7.4,-1.9],[7.4,-1.9]);
-      rail([[-7.4,-3.3],[-3.7,-3.3],[0,-3.3],[3.7,-3.3],[7.4,-3.3]],amount*.78);
+      flat([[-8.4,-4.9],[8.4,-4.9],[8.4,-3.5],[-8.4,-3.5]],z,'#d9975c');
+      for(let x=-8;x<8.4;x+=.76) line(point([x,-4.9],z),point([x,-3.5],z),'#874528',1);
+      lip([-8.4,-3.5],[8.4,-3.5]);
+      rail([[-8.4,-4.9],[-3.7,-4.9],[0,-4.9],[3.7,-4.9],[8.4,-4.9]],amount*.78);
       rail([...rim.slice(3),rim[0]],amount);
     }
     ctx.restore();

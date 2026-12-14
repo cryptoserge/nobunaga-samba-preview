@@ -9,8 +9,8 @@
 <meta name="description" content="安土と近江を、歌って踊って。信長サンバの振り付け、出演予定と記録、1,000人踊りの参加人数をご紹介します。">
 <link rel="preload" as="image" href="assets/tenshu-sashizu.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/azuchi-floors.webp" fetchpriority="high">
-<link rel="stylesheet" href="samba.css?v=ios10">
-<script src="samba.js?v=ios10" defer></script>
+<link rel="stylesheet" href="samba.css?v=foil11">
+<script src="samba.js?v=foil11" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">本文へ</a>
@@ -250,6 +250,15 @@
             <use href="#kasumi" transform="translate(-59 405)"/>
             <use href="#kasumi" transform="translate(563 460) scale(-1.2 1.2)"/>
           </g>
+          <g class="well-key" text-anchor="middle" stroke="none">
+            <path d="M95 233H173M95 451H173" stroke="white" stroke-width="7" stroke-dasharray="9 5"/>
+            <path d="M95 265V419M84 278L95 263L106 278M84 406L95 421L106 406" fill="none" stroke="white" stroke-width="15"/>
+            <path d="M95 265V419M84 278L95 263L106 278M84 406L95 421L106 406" fill="none" stroke="var(--red)" stroke-width="7"/>
+            <path fill="var(--ink)" stroke="white" stroke-width="4" d="M14 253H75V431H14Z"/>
+            <text x="45" y="306" fill="white" font-size="45">吹<tspan x="45" dy="51">抜</tspan><tspan x="45" dy="51">け</tspan></text>
+            <path fill="var(--sun)" stroke="var(--ink)" stroke-width="4" d="M6 205H115V253H6ZM6 431H115V479H6Z"/>
+            <text x="60" y="241" fill="var(--ink)" font-size="33">三階<tspan x="60" dy="226">地階</tspan></text>
+          </g>
           <g class="gleam" stroke="none">
             <path d="M160 33 184 51 154 42ZM175 8 193 41 184 7ZM146 62 182 66 147 71Z"/>
             <path d="M340 33 316 51 346 42ZM325 8 307 41 316 7ZM354 62 318 66 353 71Z"/>
@@ -331,7 +340,7 @@
           <img class="about-castle" src="assets/azuchi-naito.webp" alt="内藤昌案の安土城をもとにしたお城のキャラクター" width="740" height="713">
           <p class="answer">安土城築城450年を祝う、<span>みんなの歌と踊り。</span></p>
           <p class="about-copy">安土城の不思議や面白さを、<br>もっとたくさんの人に知ってほしい。<br>みんなで踊って、安土と近江を盛り上げたい。<br>そんな思いから「信長サンバ」を作りました。</p>
-          <p class="about-copy">一番の歌詞に出てくる「<a href="#story">天守指図</a>」は、<br>お城の中を想像する手がかりです。</p>
+          <p class="about-copy">一番で歌う「<a href="#story">天守指図</a>」を開くと、<br>天主の真ん中に、大きな吹抜け！</p>
           <p class="about-copy">ノブロウが歌い出したら、<br>右手、左手、手拍子を3回！</p>
           <a class="about-link" href="#dance">サビを覚える <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
@@ -521,7 +530,7 @@
             <div class="portrait"><img src="assets/noburo-natural.webp" alt="マイクを握るヒストリア・ノブロウ" loading="lazy"></div>
             <h3>ヒストリア・ノブロウ</h3>
             <p class="caption">発案・歌・信長役</p>
-            <p>安土城築城450年を、みんなで踊って祝いたい。そう考えて「信長サンバ」を発案しました。赤いマントをまとい、信長の口上から歌へとつなぎます。</p>
+            <p>「信長サンバ」の生みの親。赤いマントをひるがえし、信長の口上で踊りの始まりを告げます。</p>
           </article>
           <article>
             <div class="portrait trio">
@@ -543,8 +552,8 @@
           <div class="story-copy">
             <p class="caption">「図を見よ、天守指図でござる」</p>
             <h2><ruby>天守<rt>てんしゅ</rt></ruby><ruby>指図<rt>さしず</rt></ruby></h2>
-            <p>踊りに来てくれた人にも、安土城の中がどれほど面白いかを知ってほしい。そんな思いで、一番の歌詞に「天守指図」を入れました。</p>
-            <p>「指図」は建物の図面です。図を開いたら、真ん中に黒い点が二つ並ぶ、広い空間を見てください。建築史家の内藤昌さんは、ここに吹抜けがあったと考えました。</p>
+            <p>私たちが一番の歌詞に「天守指図」を入れたのは、みんなに安土城の中を見てほしいからです。</p>
+            <p>「指図」は建物の図面です。天守指図の真ん中、黒い点が二つ並ぶ広い空間にご注目。ここが天主の大きな吹抜けです。</p>
             <button class="plan-link" type="button" aria-pressed="false">天守指図を開く</button>
           </div>
           <div class="model">
@@ -567,7 +576,7 @@
                   </g>
                 </g>
               </svg>
-              <figcaption>安土城天主　内藤昌案をもとにしたイメージ</figcaption>
+              <figcaption>安土城天主　内藤昌復元案に基づく図</figcaption>
             </figure>
             <figure class="drawing" hidden>
               <button type="button" class="enlarge" aria-label="天守指図を大きく見る"><img src="assets/tenshu-sashizu.webp" alt="天守指図の一部。中央の広い空間に、大きな黒い点が二つ並んでいる"></button>
@@ -576,8 +585,8 @@
             <button type="button" class="facade" aria-pressed="true">外観を見る</button>
           </div>
           <div class="atrium-copy">
-            <h3>天守の中に、吹抜け？</h3>
-            <p>内藤さんの復元案では、地階の宝塔の上に、三階まで続く吹抜けが広がります。二階からは舞台が張り出し、三階には回廊と渡り橋。もしここで信長サンバを踊ったら、回廊からどんなふうに見えるでしょう？</p>
+            <h3>地階から三階まで、<br>ひと続きの吹抜け。</h3>
+            <p>地階の宝塔のそばから見上げると、二階には舞台が張り出し、三階には回廊がめぐります。今度は三階の渡り橋から見下ろすと、眼下の舞台で踊り手が扇を広げます。</p>
           </div>
         </div>
       </div>
@@ -586,9 +595,9 @@
       <div class="faq-title"><h2>よくある質問</h2></div>
       <details><summary>初めてでも一緒に踊れますか？</summary><p>もちろんです。まずは右手を前へ、次に左手を前へ。あとは手拍子を3回！　<a href="#dance">サビの振り付け</a>を見ながら、一緒にやってみましょう。</p></details>
       <details><summary>次はいつ、どこで踊れますか？</summary><p>日時と会場が決まり次第、<a href="#next">次の出演予定</a>でお知らせします。参加方法は各イベントの案内をご覧ください。</p></details>
-      <details><summary>動画で練習できますか？</summary><p><a href="https://youtu.be/5s5-2dyCnS8?t=2599" target="_blank" rel="noopener">浄厳院での振り付けレッスン（YouTube）</a>を開くと、伴先生がサビの動きを教えてくれる場面から再生できます。</p></details>
+      <details><summary>動画で練習できますか？</summary><p><a href="https://youtu.be/5s5-2dyCnS8?t=2599" target="_blank" rel="noopener">浄厳院での振り付けレッスン（YouTube）</a>で、伴先生と一緒にサビを踊りましょう。動画は振り付けの説明から始まります。</p></details>
       <details><summary>1,000人踊りの数え方は？</summary><p>「1,000人踊り」は、各回で一緒に踊った方の延べ人数です。例えば、春と秋の2回の催しで踊った方は、延べ2人と数えます。レギュラー演者と見学の方は含みません。<a href="#journal">会場ごとの記録を見る</a></p></details>
-      <details><summary>歌に出てくる「天守指図」って何？</summary><p>「てんしゅさしず」と読みます。安土城の内部を想像する手がかりになる図面です。<a href="#story">天守指図と復元案</a>を見比べて、吹抜けや舞台の位置を探してみてください。</p></details>
+      <details><summary>歌に出てくる「天守指図」って何？</summary><p>「てんしゅさしず」と読みます。安土城の天主の間取りを描いた図面です。中央には地階から三階まで続く大きな吹抜けがあります。<a href="#story">天守指図とお城の中を見る</a></p></details>
       <details><summary>学校や地域で曲を使えますか？</summary><p>音源を流したいときや、振り付けを使って踊りたいときは、行事名、開催日、使い方を添えて<a href="#contact">会の窓口</a>へご相談ください。動画を公開する予定があれば、掲載先もお知らせください。</p></details>
       <details><summary>イベントに呼べますか？</summary><p><a href="#contact">出演のご相談</a>から、催しの名前、希望日時、会場をお知らせください。お客さんも一緒に踊る時間を設けたい場合は、その旨もお書き添えください。</p></details>
     </section>
