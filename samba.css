@@ -206,10 +206,22 @@ main { overflow: clip }
 .foldout, .raising, .azuchi .opening-section { display: none }
 .azuchi :is(.mist,.gleam) { opacity: 0 }
 @media (prefers-reduced-motion: no-preference) {
-  .opening { --intro: 6.6s; --keep: min(85cqw,56cqh) }
+  .opening {
+    --intro: 6.6s;
+    --scene: min(100cqh,100svh,var(--visible-height,100svh));
+    --castle-top: calc(var(--scene) * .35);
+    --keep: min(82cqw,calc(var(--scene) * .56));
+  }
+  @media (max-width: 700px), (max-height: 600px) {
+    .opening {
+      --opening-width: calc(var(--scene) * .66);
+      --castle-top: calc(var(--scene) * .39);
+      --keep: min(82cqw,calc(var(--scene) * .47));
+    }
+  }
   .opening h1 { animation: title-in var(--intro) both }
   .opening .foldout {
-    display: flex; position: absolute; left: 50%; top: calc(35% + var(--keep) * .486);
+    display: flex; position: absolute; left: 50%; top: calc(var(--castle-top) + var(--keep) * .486);
     width: calc(.73 * var(--keep)); aspect-ratio: 646/740; translate: -50% -50%; pointer-events: none;
     perspective: 900px; animation: paper-open var(--intro) both;
   }
@@ -234,11 +246,13 @@ main { overflow: clip }
   .opening .samba-logo { pointer-events: none }
 }
 @keyframes title-in {
-  0%,12.436% { top: 45%; left: 50%; rotate: 0deg }
+  0%,12.436% { top: calc(var(--scene) * .45); left: 50%; rotate: 0deg }
+  0%,90.045% { max-width: var(--opening-width,100%) }
+  100% { max-width: 100% }
   0% { scale: .88 }
   6.218% { scale: 1.03 }
   13.673% { scale: 1 }
-  18.655%,90.045% { top: 23%; left: 50%; rotate: -3deg; scale: .76 }
+  18.655%,90.045% { top: calc(var(--scene) * .23); left: 50%; rotate: -3deg; scale: .76 }
   97.509% { scale: 1.02 }
 }
 @keyframes paper-open {
@@ -260,7 +274,7 @@ main { overflow: clip }
   98.182%,100% { opacity: 1 }
 }
 @keyframes castle-in {
-  0%,86.818% { color: var(--ink); left: 50%; top: 35%; width: var(--keep); opacity: 1; animation-timing-function: cubic-bezier(.46,0,.18,1) }
+  0%,86.818% { color: var(--ink); left: 50%; top: var(--castle-top); width: var(--keep); opacity: 1; animation-timing-function: cubic-bezier(.46,0,.18,1) }
 }
 @keyframes section-in {
   0%,64.545% { opacity: 0 }

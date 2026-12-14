@@ -166,7 +166,7 @@ function paintCastle(t) {
   const yaw = (-5 - 23*tilt - 5*rise) * (1-front) * Math.PI/180;
   const c = Math.cos(yaw), s = Math.sin(yaw), up = Math.cos(pitch), depth = Math.sin(pitch);
   const closeUp = ease(2.21,2.99) * (1-ease(4.13,6.88));
-  const zoom = Math.min(1.32,stage.clientWidth / modelCanvas.clientWidth * 1.52);
+  const zoom = Math.min(1.32,stage.clientWidth / modelCanvas.clientWidth * 1.28);
   const scale = (8.48 + .86*tilt - .27*rise + 2.58*front) * (1 + (zoom-1)*closeUp);
   const base = 243 + 66*tilt + 80*rise - 13*front - closeUp*30 - 15*lookIn;
   // Centre each storey as a unit so the columns stay vertical when the view turns.
@@ -431,8 +431,9 @@ function openKeep(seconds) {
 }
 
 let castleFrame;
-function animateCastle() {
-  const title = stage.querySelector('h1').getAnimations().find(a => a.animationName === 'title-in');
+function animateCastle(event) {
+  if (event.animationName !== 'title-in') return;
+  const title = event.currentTarget.getAnimations().find(a => a.animationName === 'title-in');
   if (!title) return;
   const duration = title.effect.getTiming().duration;
   tossPaper(duration);
@@ -456,19 +457,30 @@ function endOpening() {
   cancelAnimationFrame(castleFrame);
   stage.classList.remove('opening');
 }
+function fitOpening() {
+  stage.style.setProperty('--visible-height', (window.visualViewport?.height || window.innerHeight) + 'px');
+}
 function openStage() {
   if (!motion.matches || stage.classList.contains('opening')) return;
   if (!(reader || document.documentElement).scrollTop) {
+    fitOpening();
     stage.classList.add('opening');
-    animateCastle();
   }
   playTitle();
 }
+window.visualViewport?.addEventListener('resize', () => {
+  if (stage.classList.contains('opening')) fitOpening();
+});
 logo.disabled = !motion.matches;
 logo.addEventListener('click', openStage);
+// WebKit may not expose the CSS animation immediately after adding the class.
+stage.querySelector('h1').addEventListener('animationstart', animateCastle);
 stage.querySelector('h1').addEventListener('animationend', endOpening);
 stage.addEventListener('focusin', endOpening);
-if (!location.hash) openStage();
+if (!location.hash || location.hash === '#top') {
+  if (document.hidden) document.addEventListener('visibilitychange', openStage, { once: true });
+  else openStage();
+}
 motion.addEventListener('change', () => {
   logo.disabled = !motion.matches;
   scatter.querySelectorAll('b').forEach(piece => piece.remove());
