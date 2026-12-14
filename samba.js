@@ -102,7 +102,7 @@ function tossPaper(duration) {
         transform: `translate(${x}cqw,${y}cqh) rotate(${side * (i * 37 + t * 680)}deg) rotateX(${t * 950}deg)`,
         opacity: Math.min(1, 6 * (1 - t))
       };
-    }), { delay: duration * .897 + i % 7 * 55, duration: 1830 + i % 9 * 125 });
+    }), { delay: duration * .859 + i % 7 * 55, duration: 1830 + i % 9 * 125 });
     flight.onfinish = () => piece.remove();
   }
 }
@@ -409,8 +409,11 @@ function animateCastle() {
   const duration = title.effect.getTiming().duration;
   tossPaper(duration);
   function render() {
-    // The geometry and the CSS scenes share a single timeline.
-    const t = title.currentTime / duration * 10.2;
+    // Compress only construction (1.77–2.94s). Keep the sheet and front reveal at their original pace.
+    const phase = title.currentTime / duration;
+    const t = phase < .295 ? mix(0, 2.2, phase / .295)
+      : phase < .49 ? mix(2.2, 6.4, (phase - .295) / .195)
+      : mix(6.4, 10.2, (phase - .49) / .51);
     if (t>=1.8 && t<7.6) paintCastle(t);
     if (t<7.6 && stage.classList.contains('opening')) castleFrame = requestAnimationFrame(render);
   }
