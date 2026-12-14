@@ -438,9 +438,23 @@ function animateCastle(event) {
   const duration = title.effect.getTiming().duration;
   tossPaper(duration);
   openKeep(0);
+  let checkedImages = false;
   function render() {
     // Give the open gallery 840ms before the two 240ms roof beats.
     const seconds = title.currentTime / 1000;
+    // If the network is slow, hold the title just before the plan unfolds.
+    if (!checkedImages && seconds >= .7) {
+      checkedImages = true;
+      if (!planImage.complete || !floorMap.complete) {
+        const playing = stage.getAnimations({ subtree: true }).filter(a => a.playState === 'running');
+        playing.forEach(a => a.pause());
+        Promise.allSettled([planImage.decode(), floorMap.decode()]).then(() => {
+          playing.forEach(a => { if (a.playState === 'paused') a.play() });
+          if (title.playState === 'running') castleFrame = requestAnimationFrame(render);
+        });
+        return;
+      }
+    }
     const t = seconds < 1.77 ? mix(0, 2.2, seconds / 1.77)
       : seconds < 2.22 ? mix(2.2, 3.25, (seconds - 1.77) / .45)
       : seconds < 3.06 ? mix(3.25, 4.3, (seconds - 2.22) / .84)
