@@ -1,0 +1,686 @@
+let total = 0;
+let confirmed = 0;
+let eligible = 0;
+for (const row of document.querySelectorAll('.events .event')) {
+  const sessions = row.hasAttribute('data-count') ? [row] : [...row.querySelectorAll('[data-count]')];
+  let subtotal = 0;
+  let counted = 0;
+  for (const session of sessions) {
+    if (!/^(0|[1-9]\d*)$/.test(session.dataset.count)) continue;
+    const count = Number(session.dataset.count);
+    if (session !== row) session.textContent = count.toLocaleString('ja-JP') + '人';
+    subtotal += count;
+    counted++;
+  }
+  if (counted) {
+    row.querySelector('.participants').textContent = subtotal.toLocaleString('ja-JP') + (counted < sessions.length ? '人以上' : '人参加');
+  }
+  if (row.querySelector('time').dateTime <= '2027-03-31') {
+    eligible += sessions.length;
+    total += subtotal;
+    confirmed += counted;
+  }
+}
+if (confirmed) {
+  document.querySelector('#total').textContent = total.toLocaleString('ja-JP') + (confirmed < eligible ? '人以上' : '人');
+  const meter = document.querySelector('#meter');
+  meter.value = Math.min(1000, total);
+  meter.hidden = false;
+}
+
+const menu = document.querySelector('#site-menu');
+const menuButton = document.querySelector('.menu-toggle');
+function setMenu(open) {
+  menuButton.setAttribute('aria-expanded', String(open));
+  menu.hidden = !open;
+}
+menuButton.addEventListener('click', () => setMenu(menu.hidden));
+document.addEventListener('click', event => {
+  if (!menuButton.contains(event.target) && !menu.hidden) setMenu(false);
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !menu.hidden) {
+    setMenu(false);
+    menuButton.focus();
+  }
+});
+menu.addEventListener('focusout', event => {
+  if (event.relatedTarget && !menu.contains(event.relatedTarget) && event.relatedTarget !== menuButton) setMenu(false);
+});
+
+const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+const reader = document.querySelector('.space-reader');
+const hero = document.querySelector('.hero');
+if (reader) {
+  for (const link of document.querySelectorAll('a[href="#top"]')) {
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      reader.scrollTo({ top: 0, behavior: motion.matches ? 'smooth' : 'auto' });
+    });
+  }
+}
+const stage = document.querySelector('.stage');
+const logo = stage.querySelector('.samba-logo');
+const beatMs = 400;
+
+const scatter = stage.querySelector('.confetti');
+const colors = ['var(--red)', 'white', 'var(--blue)'];
+// Each resting position has a portrait counterpart to leave the lettering clear.
+const positions = [
+  [2,29, 3,39], [8,81, 7,77], [31,12, 31,9], [40,49, 34,46],
+  [45,11, 8,16], [69,13, 70,39], [98,30, 96,41], [96,13, 91,13],
+  [78,40, 6,47], [43,77, 87,64], [2,66, 4,57], [24,86, 93,77],
+  [13,15, 18,42], [59,44, 52,41], [84,17, 96,38], [25,56, 79,16],
+  [7,53, 13,64], [55,20, 28,62], [91,67, 90,46], [22,54, 45,16],
+  [5,91, 2,24], [33,71, 94,61], [62,16, 76,9], [18,88, 94,71],
+  [34,87, 29,40], [74,31, 3,68], [97,59, 79,57], [3,18, 64,8]
+];
+positions.forEach(([x, y, portraitX, portraitY], i) => {
+  const paper = document.createElement('i');
+  paper.style.cssText = `--x:${x}%;--y:${y}%;--px:${portraitX}%;--py:${portraitY}%;
+    --fill:${colors[i % 3]};--angle:${i * 71 + 23}deg;--drift:${i % 2 ? -120 : 145}px;
+    --speed:${3 + i % 6 * .43}s;--phase:${-i * .77}s`;
+  scatter.append(paper);
+});
+
+// Fire from both wings as the performers arrive, then let the last pieces fall.
+function tossPaper(duration) {
+  scatter.querySelectorAll('b').forEach(piece => piece.remove());
+  for (let i = 0; i < 54; i++) {
+    const piece = document.createElement('b');
+    const side = i % 2 ? 1 : -1;
+    const span = 8 + i * 29 % 62;
+    const rise = 25 + i * 43 % 45;
+    piece.style.background = colors[i % colors.length];
+    piece.style.left = side > 0 ? '-2%' : '102%';
+    scatter.append(piece);
+    const flight = piece.animate(Array.from({ length: 17 }, (_, step) => {
+      const t = step / 16;
+      const x = side * (span * (1 - (1 - t) ** 3) + 3 * Math.sin(10 * t + i) * t);
+      const y = rise * (2.5 * t - 1) ** 2 - rise;
+      return {
+        transform: `translate(${x}cqw,${y}cqh) rotate(${side * (i * 37 + t * 680)}deg) rotateX(${t * 950}deg)`,
+        opacity: Math.min(1, 6 * (1 - t))
+      };
+    }), { delay: duration * .897 + i % 7 * 55, duration: 1830 + i % 9 * 125 });
+    flight.onfinish = () => piece.remove();
+  }
+}
+
+function playTitle() {
+  for (const animation of logo.getAnimations({ subtree: true })) animation.cancel();
+  const play = (part, frames, iterations = 3) => {
+    logo.querySelector(part).animate({ ...frames, easing: 'ease-in-out' }, {
+      duration: 3 * beatMs / iterations, iterations
+    });
+  };
+  for (const [side, sign] of [['left', 1], ['right', -1]]) {
+    play('.palm-' + side, { transform: ['none', 'translate(' + (-sign * 17) + 'px,-13px)',
+      'translate(' + (sign * 14) + 'px,' + (-sign * 6) + 'px)', 'translate(' + (-sign * 10) + 'px,0)', 'none'] });
+  }
+  play('.applause', { opacity: [0, 0, 1, .15, 0] });
+  // Two steps share one cycle. Contact falls on the peak of each step.
+  for (const [letter, sign] of [['.cho', 1], ['.sa', -1]]) {
+    const lean = (angle, height) => 'translateY(' + height + 'px) rotate(' + sign * angle + 'deg)';
+    play(letter, { transform: ['none', lean(-1, 12), lean(2.6, -60) + ' scale(.97)', lean(1, -9),
+      'none', lean(1, 12), lean(-2.5, -48) + ' scale(.97)', lean(-1, -7), 'none'] }, 1.5);
+    for (const step of ['inner', 'outer']) {
+      const kick = step === 'inner' ? 36 * sign : -46 * sign;
+      const raised = 'rotate(' + kick + 'deg)';
+      const down = 'rotate(' + (-kick / 3) + 'deg)';
+      const forward = (step === 'inner') === (sign === 1);
+      play(letter + ' .' + step + '-step', { transform: ['none', forward ? raised : down, 'none',
+        forward ? down : raised, 'none'] }, 1.5);
+    }
+  }
+}
+// Orthographic cut-paper model. East elevation: north to the right, east towards us.
+// Floor outlines and heights rounded from the Naito v06 working model (metres).
+const modelCanvas = stage.querySelector('.raising');
+const planImage = document.querySelector('.drawing img');
+const floorMap = stage.querySelector('.floor-map');
+const ctx = modelCanvas.getContext('2d');
+const floors = [4.9, 10.8, 15.9, 19.8, 23.8, 29.7, 32.7];
+const outlines = [
+  [[-14.85,-12.73],[10.61,-19.09],[21.21,-9.55],[21.21,6.36],[16.97,12.73],[0,16.97],[-10.61,16.97],[-14.85,10.61]],
+  [[-12.73,-10.61],[-6.36,-10.61],[-6.36,-12.73],[12.73,-12.73],[12.73,-6.36],[19.09,-6.36],[19.09,2.12],[12.73,2.12],[12.73,10.61],[0,10.61],[0,16.97],[-10.61,16.97],[-10.61,10.61],[-12.73,10.61]],
+  [[-10.61,-8.48],[12.73,-8.48],[12.73,8.48],[-10.61,8.48]],
+  [[-10.61,-8.48],[12.73,-8.48],[12.73,8.48],[-10.61,8.48]],
+  [[-2.2,-5.3],[2.2,-5.3],[5.3,-2.2],[5.3,2.2],[2.2,5.3],[-2.2,5.3],[-5.3,2.2],[-5.3,-2.2]],
+  [[-3.18,-3.18],[3.18,-3.18],[3.18,3.18],[-3.18,3.18]]
+];
+// Widen the atrium slightly so the gallery and stage remain legible on phones.
+const atrium = [[-7.4,-5],[7.4,-5],[7.4,5],[-7.4,5]];
+const navy = '#0b2458', gold = '#ffda26', vermilion = '#e53414', ivory = '#fff9e8';
+const mix = (a,b,k) => a + (b - a) * k;
+const between = (a,b,k) => [mix(a[0],b[0],k),mix(a[1],b[1],k)];
+const expand = (ring,k) => ring.map(([x,y]) => [x*k,y*k]);
+function paintCastle(t) {
+  const ease = (a,b) => {
+    const u = Math.min(1,Math.max(0,(t-a)/(b-a)));
+    return u*u*(3-2*u);
+  };
+  const tilt = ease(1.9,2.64), rise = ease(3.4,6.1), front = ease(6.32,7.22);
+  const lookIn = ease(2.55,3.66) * (1-ease(3.88,4.94));
+  const pitch = (90 - 44*tilt - 28*rise - 18*front + 11*lookIn) * Math.PI/180;
+  const yaw = (-5 - 23*tilt - 5*rise) * (1-front) * Math.PI/180;
+  const c = Math.cos(yaw), s = Math.sin(yaw), up = Math.cos(pitch), depth = Math.sin(pitch);
+  const closeUp = ease(2.21,2.99) * (1-ease(4.13,6.88));
+  const zoom = Math.min(1.32,stage.clientWidth / modelCanvas.clientWidth * 1.52);
+  const scale = (8.48 + .86*tilt - .27*rise + 2.58*front) * (1 + (zoom-1)*closeUp);
+  const base = 243 + 66*tilt + 80*rise - 13*front - closeUp*30 - 15*lookIn;
+  const point = ([x,y],h) => [250 + scale*((x-1.87)*c-(y+.25)*s) + front*13,
+    base + scale*((x*s+y*c)*depth - (h-4.9)*up)];
+  // Keep the camera smooth while the frame, gallery, roofs and crown rise in four quick beats.
+  if (t >= 2.2 && t < 6.4) {
+    const stops = [2.2, 3.46, 4.28, 5.5, 6.4];
+    const beat = (t - 2.2) / 1.05;
+    const i = Math.floor(beat);
+    t = mix(stops[i], stops[i+1], 1 - (1 - (beat-i)) ** 2);
+  }
+  ctx.clearRect(0,0,modelCanvas.width,modelCanvas.height);
+  ctx.save();
+  ctx.scale(2,2);
+  ctx.translate(125,66);
+  ctx.lineJoin = ctx.lineCap = 'round';
+  function path(points, fill, stroke = navy, weight = 2) {
+    ctx.beginPath();
+    for (const p of points) ctx.lineTo(...p);
+    if (fill) { ctx.closePath(); ctx.fillStyle = fill; ctx.fill() }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = weight; ctx.stroke() }
+  }
+  const line = (a,b,color,width) => path([a,b],null,color,width);
+  const flat = (ring,h,color) => path(ring.map(p => point(p,h)),color);
+  function faces(ring,fn) {
+    ring.forEach((a,i) => {
+      const b = ring[(i+1)%ring.length];
+      if ((b[0]-a[0])*c-(b[1]-a[1])*s < -.01) fn(a,b,i);
+    });
+  }
+  // The photographed sheet uses approximately 15 pixels per metre. Both central
+  // marks (263,374) and (327,374) stay clear of the frame.
+  if (t < 4.46 && planImage.naturalWidth) {
+    ctx.save();
+    ctx.globalAlpha = 1-ease(3.76,4.42);
+    const origin = point([-295/15,-374/15],4.9);
+    ctx.transform(c*scale/15,s*depth*scale/15,-s*scale/15,c*depth*scale/15,...origin);
+    ctx.drawImage(planImage,0,0);
+    ctx.restore();
+  }
+  // Stonework grows below the paper as the viewpoint drops.
+  if (t > 3.76) {
+    const bottom = 4.9 - 11*ease(3.76,4.68);
+    const top = expand(outlines[0],1.01);
+    faces(top,(a,b) => {
+      const rows = 6, n = Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2.8);
+      const edge = (i,j) => {
+        const f = Math.max(0,Math.min(1,(i - j%2*.45)/n));
+        const [x,y] = between(a,b,f), k = 1+.15*(j/rows)**2;
+        return point([k*x,k*y],mix(4.9,bottom,j/rows));
+      };
+      for (let j=0;j<rows;j++) for(let i=0;i<=n;i++) {
+        path([edge(i,j),edge(i+1,j),edge(i+1,j+1),edge(i,j+1)],(i+j)%3 ? '#143465' : '#244b84','#829bcc',1.35);
+      }
+    });
+  }
+  function walls(ring,z,h,color,windows) {
+    if (h <= z) return;
+    faces(ring,(a,b) => {
+      const shade = Math.abs(b[1]-a[1]) > Math.abs(b[0]-a[0]);
+      const count = Math.max(1,Math.round(Math.hypot(a[0]-b[0],a[1]-b[1])/3.65));
+      const at = (f,k) => point(between(a,b,f/count),mix(z,h,k));
+      path([at(0,0),at(count,0),at(count,1),at(0,1)],shade && color===ivory ? '#bed8f1' : color,navy,2.5);
+      if (!windows) return;
+      for (let j=0;j<count;j++) {
+        line(at(j,0),at(j,1),navy,2);
+        if (color===gold) {
+          for(const f of [.23,.5,.77]) line(at(j+f,.25),at(j+f,.81),navy,3);
+        } else if (color!==ivory || count < 4 || (j>0 && j<count-1)) {
+          path([at(j+.28,.18),at(j+.28,.59),at(j+.5,.72),at(j+.72,.59),at(j+.72,.18)],navy,navy,1);
+          line(at(j+.5,.2),at(j+.5,.56),ivory,1);
+        }
+      }
+    });
+  }
+  function roof(ring,z,h,overhang,inset) {
+    const outer=expand(ring,overhang), inner=expand(ring,inset);
+    flat(outer,z,navy);
+    faces(outer,(a,b,i) => {
+      const d=inner[i], e=inner[(i+1)%ring.length];
+      const rib = (f,k) => {
+        const p=between(a,b,f), q=between(d,e,f);
+        const curl=(2*f-1)**4 * Math.min(.68,h-z);
+        return point(between(p,q,k),z+(h-z)*k**1.4+curl*(1-k));
+      };
+      const lip = Array.from({length:11},(_,j)=>rib(j/10,0));
+      path([...lip,point(e,h),point(d,h)],i%2 ? '#123878' : navy);
+      const count = Math.max(3,Math.round(Math.hypot(a[0]-b[0],a[1]-b[1])/.85));
+      for (let j=1;j<count;j++) path([rib(j/count,0),rib(j/count,.52),rib(j/count,1)],null,'#5478a3',1.15);
+      path(lip,null,navy,4.5);
+      path(lip,null,gold,1.4);
+      line(rib(0,0),point(d,h),navy,3);
+    });
+    flat(inner,h,navy);
+  }
+  function gable(x,y,z,w,h) {
+    const a = point([x-w,y],z), b = point([x+w,y],z), peak = point([x,y],z+h);
+    path([a,peak,b],ivory,navy,4);
+    path([between(a,b,.16),between(peak,between(a,b,.5),.25),between(a,b,.84)],null,navy,2.8);
+    line(point([x,y],z+h*.25),point([x,y],z+h*.4),gold,6);
+  }
+  // The central pagoda descends with the basement, inside the open well.
+  if (t>2.2 && t<4.95) {
+    const k=ease(2.2,2.69), z=4.9-4*ease(3.97,4.57);
+    const baseRing = expand(outlines[5],.54*k);
+    flat(expand(baseRing,1.37),z,navy);
+    walls(baseRing,z,z+3.2*k,vermilion,true);
+    roof(baseRing,z+3.1*k,z+4.7*k,1.64,.12);
+    line(point([0,0],z+4.6*k),point([0,0],z+7*k),navy,3.5);
+    for (let j=0;j<3;j++) line(point([-.4,0],z+(5+j*.6)*k),point([.4,0],z+(5+j*.6)*k),gold,2);
+  }
+  // Six Blender v06 floor finishes, in 960px squares at 24px/m.
+  function flooring(i,z,amount) {
+    const ring = outlines[i];
+    ctx.save();
+    ctx.globalAlpha = amount;
+    function lip(a,b) {
+      path([point(a,z),point(b,z),point(b,z-.39),point(a,z-.39)],'#794123',navy,1.4);
+    }
+    faces(ring,lip);
+    if (i<3) faces([...atrium].reverse(),lip);
+    ctx.beginPath();
+    for (const edge of i<3 ? [ring,atrium] : [ring]) {
+      edge.forEach((p,j)=>ctx[j?'lineTo':'moveTo'](...point(p,z)));
+      ctx.closePath();
+    }
+    ctx.fillStyle='#b47d51';
+    ctx.fill('evenodd');
+    ctx.strokeStyle=navy;
+    ctx.lineWidth=3;
+    ctx.stroke();
+    ctx.clip('evenodd');
+    if (floorMap.naturalWidth) {
+      ctx.save();
+      ctx.transform(c*scale,s*depth*scale,-s*scale,c*depth*scale,...point([0,0],z));
+      ctx.drawImage(floorMap,(i%3)*960,Math.floor(i/3)*960,960,960,-17,-20,40,40);
+      ctx.restore();
+    }
+    if (i<3) {
+      const shade = ease([2.74,3.36,4.18][i], [3.05,3.67,4.49][i]);
+      if (shade) {
+        // A shallow cast shadow keeps the exposed timber and the upper deck distinct.
+        path(outlines[i+1].map(([x,y])=>point([x+.65,y+.34],z-1.18)), 'rgba(38,22,33,'+(.32*shade)+')', null);
+      }
+      for (const k of [1.04,1.11]) {
+        const trim = expand(atrium,k);
+        path([...trim,trim[0]].map(p=>point(p,z)),null,k===1.04?'#7b3821':'#522d23',2.5);
+      }
+    }
+    ctx.restore();
+    ctx.save();
+    ctx.globalAlpha = amount;
+    if (i===1) {
+      flat([[2.2,-5],[7.4,-5],[7.4,0],[2.2,0]],z,'#e8b378');
+      for(let x=3;x<7.4;x+=.85) line(point([x,-5],z),point([x,0],z),'#9d532a',1);
+      lip([2.2,0],[7.4,0]);
+      lip([2.2,-5],[2.2,0]);
+      line(point([2.2,0],z),point([7.4,0],z),vermilion,3);
+      for(const y of [-.22,-4.6]) line(point([3.1,y],z-.4),point([7.4,y],z-2.8),navy,3.5);
+    }
+    if (i===2) {
+      const rail = (edge,h) => {
+        for (const p of edge) line(point(p,z),point(p,z+h),navy,2.7);
+        for (const k of [.48,1]) path(edge.map(p=>point(p,z+h*k)),null,k===1?vermilion:navy,k===1?3.6:1.7);
+      };
+      rail(rim.slice(0,4),amount);
+      flat([[-7.4,-3.3],[7.4,-3.3],[7.4,-1.9],[-7.4,-1.9]],z,'#d9975c');
+      for(let x=-7;x<7.4;x+=.76) line(point([x,-3.3],z),point([x,-1.9],z),'#874528',1);
+      lip([-7.4,-1.9],[7.4,-1.9]);
+      rail([[-7.4,-3.3],[-3.7,-3.3],[0,-3.3],[3.7,-3.3],[7.4,-3.3]],amount*.78);
+      rail([...rim.slice(3),rim[0]],amount);
+    }
+    ctx.restore();
+  }
+  const rim = atrium.flatMap((a,i)=>{
+    const b=atrium[(i+1)%4];
+    return i%2 ? [a,between(a,b,.5)] : [a,between(a,b,1/3),between(a,b,2/3)];
+  });
+  function frame(ring,z,top,start) {
+    const joist=ease(start+.32,start+.66);
+    ring.forEach((a,i)=>{
+      const b=ring[(i+1)%ring.length], k=ease(start+.007*(a[1]+19),start+.4);
+      if (!k) return;
+      const foot=point(a,z), tip=point(a,mix(z,top,k));
+      line(foot,tip,navy,6.8);
+      line(foot,tip,'#df4d16',4.4);
+      line([foot[0]-1,foot[1]],[tip[0]-1,tip[1]],'#ffb638',1.4);
+      if (joist) {
+        const end=point(between(a,b,joist),top);
+        line(tip,end,navy,6);
+        line([tip[0],tip[1]-1.6],[end[0],end[1]-1.6],gold,2);
+      }
+    });
+  }
+  for (let i=0;i<6;i++) {
+    const ring=outlines[i], z=floors[i], top=floors[i+1];
+    const start=[2.24,2.86,3.48,4.32,4.88,5.51][i], cover=[3.94,4.23,4.54,4.87,5.32,5.92][i];
+    if (t<start) break;
+    const wall=ease(cover,cover+.35);
+    if (wall<1) {
+      const floor=ease(start-.06,start+.12);
+      if (floor) flooring(i,z,floor);
+      if (i<3) frame(rim,z,top,start);
+      frame(ring,z,top,start);
+    }
+    if (!wall) continue;
+    const wallTop=mix(z,top,wall);
+    walls(ring,z,i===3 ? mix(z,20.45,wall) : wallTop,i===4 ? vermilion : i===5 ? gold : ivory,i!==3);
+    const cap=ease(cover+.15,cover+.47);
+    if (!cap) continue;
+    if (i<2) {
+      roof(ring,wallTop-1.5*cap,wallTop,1+.12*cap,.77);
+      if(i===1) gable(-5.3,18.3,wallTop-1.6,4.5*cap,2.45*cap);
+    }
+    if (i===3) {
+      roof(ring,wallTop-3.75*cap,wallTop+1.6*cap,1+.26*cap,.53);
+      gable(.9,10.8,wallTop-3.7,9.05*cap,5.7*cap);
+    }
+    if (i===4) roof(ring,wallTop-1.92*cap,wallTop,1+.36*cap,.57);
+    if (i===5) {
+      const deck=expand(ring,1.3);
+      faces(deck,(a,b)=>{
+        line(point(a,z+.7),point(b,z+.7),vermilion,4);
+        for(let n=0;n<=4;n++) line(point(between(a,b,n/4),z),point(between(a,b,n/4),z+1.2),vermilion,2.5);
+      });
+      roof(ring,wallTop,wallTop+3.7*cap,1+.62*cap,.47);
+      for(const sign of [-1,1]) {
+        const tip=point([sign*1.6,0],wallTop+3.65*cap);
+        path([tip,[tip[0]+sign*8,tip[1]-12],[tip[0]+sign*9,tip[1]-2],[tip[0]+sign*15,tip[1]+2]],gold);
+      }
+    }
+  }
+  ctx.restore();
+}
+
+let castleFrame;
+function animateCastle() {
+  const title = stage.querySelector('h1').getAnimations().find(a => a.animationName === 'title-in');
+  if (!title) return;
+  const duration = title.effect.getTiming().duration;
+  tossPaper(duration);
+  function render() {
+    // The geometry and the CSS scenes share a single timeline.
+    const t = title.currentTime / duration * 10.2;
+    if (t>=1.8 && t<7.6) paintCastle(t);
+    if (t<7.6 && stage.classList.contains('opening')) castleFrame = requestAnimationFrame(render);
+  }
+  render();
+}
+
+function endOpening() {
+  cancelAnimationFrame(castleFrame);
+  stage.classList.remove('opening');
+}
+function openStage() {
+  if (!motion.matches || stage.classList.contains('opening')) return;
+  if (!(reader || document.documentElement).scrollTop) {
+    stage.classList.add('opening');
+    animateCastle();
+  }
+  playTitle();
+}
+logo.disabled = !motion.matches;
+logo.addEventListener('click', openStage);
+stage.querySelector('h1').addEventListener('animationend', endOpening);
+stage.addEventListener('focusin', endOpening);
+if (!location.hash) openStage();
+motion.addEventListener('change', () => {
+  logo.disabled = !motion.matches;
+  scatter.querySelectorAll('b').forEach(piece => piece.remove());
+  endOpening();
+  for (const animation of logo.getAnimations({ subtree: true })) animation.cancel();
+});
+
+const practice = document.querySelector('.practice');
+const gallery = document.querySelector('.film-scroll');
+const film = document.querySelector('.film');
+const dance = document.querySelector('.dance');
+const waves = [...document.querySelectorAll('.wave')];
+const poses = [...dance.querySelectorAll('.poses button')];
+const beats = [...dance.querySelectorAll('.rhythm i')];
+const claps = dance.querySelectorAll('h2 b');
+const demo = dance.querySelector('.demo');
+const instructions = ['自分の右手を、前へ。', '今度は左手を、前へ。', '胸の前で、トン！', 'もう一度、トン！', '最後に、トン！'];
+let currentBeat = -1;
+let lastScrollBeat = -1;
+let lessonTimer;
+let practicing = false;
+function showBeat(index) {
+  if (index === currentBeat) return;
+  currentBeat = index;
+  const pose = Math.min(index, 2);
+  poses.forEach((button, n) => button.setAttribute('aria-pressed', String(n === pose)));
+  claps.forEach((word, n) => word.classList.toggle('sounding', n + 2 === index));
+  beats.forEach((dot, n) => dot.classList.toggle('beat', n === index));
+  dance.querySelector('.step-copy').textContent = instructions[index];
+  if (motion.matches) {
+    if (pose === 2) {
+      poses[pose].classList.remove('clap');
+      void poses[pose].offsetWidth;
+      poses[pose].classList.add('clap');
+    }
+    poses[pose].querySelector('i').animate([
+      { transform: 'translateY(0)' },
+      { transform: 'translateY(-8%) rotate(' + (index === 1 ? 4 : -4) + 'deg)' },
+      { transform: 'translateY(0)' }
+    ], { duration: 360, easing: 'ease-out' });
+  }
+}
+function stopLesson() {
+  clearInterval(lessonTimer);
+  practicing = false;
+  demo.setAttribute('aria-pressed', 'false');
+  demo.querySelector('span').textContent = '動きを見る';
+}
+poses.forEach((button, index) => button.addEventListener('click', () => {
+  stopLesson();
+  showBeat(index === 2 && currentBeat >= 2 ? (currentBeat - 1) % 3 + 2 : index);
+}));
+demo.addEventListener('click', () => {
+  if (practicing) return stopLesson();
+  practicing = true;
+  demo.setAttribute('aria-pressed', 'true');
+  demo.querySelector('span').textContent = '止める';
+  showBeat(0);
+  let tick = 0;
+  lessonTimer = setInterval(() => {
+    tick++;
+    if (tick === 10) return stopLesson();
+    showBeat(tick % 5);
+  }, 650);
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopLesson();
+});
+
+const photos = [...document.querySelectorAll('.film button')].map(button => {
+  const time = document.querySelector('time[datetime="2026-' + button.dataset.day + '"]');
+  const image = button.querySelector('img');
+  return { button, image, time, event: time.closest('.event') };
+}).sort((a, b) => a.time.dateTime.localeCompare(b.time.dateTime));
+const print = document.querySelector('.print');
+const nav = document.querySelector('.album-nav');
+let photoIndex = 0;
+function showPhoto(index) {
+  photoIndex = (index + photos.length) % photos.length;
+  const photo = photos[photoIndex];
+  for (const item of photos) item.event.classList.toggle('pictured', photo === item);
+  const picture = print.querySelector('img');
+  picture.src = photo.image.src;
+  picture.alt = photo.image.alt;
+  print.querySelector('figcaption').textContent = photo.time.dateTime.replaceAll('-', '.') + '　' + picture.alt;
+  nav.querySelector('span').textContent = (photoIndex + 1) + ' / ' + photos.length;
+  if (motion.matches) print.animate([
+    { transform: 'translate(8%, 12px) rotate(3deg)', opacity: .35 },
+    { transform: 'translate(0, 0) rotate(-4deg)', opacity: 1 }
+  ], { duration: 390, easing: 'ease-out' });
+}
+photos[0].event.classList.add('pictured');
+nav.querySelector('button:first-child').addEventListener('click', () => showPhoto(photoIndex - 1));
+nav.querySelector('button:last-child').addEventListener('click', () => showPhoto(photoIndex + 1));
+photos.forEach(({ button, event }, index) => {
+  button.addEventListener('click', () => {
+    showPhoto(index);
+    event.open = true;
+    event.querySelector('summary').focus({ preventScroll: true });
+    event.scrollIntoView({ block: 'center', behavior: motion.matches ? 'smooth' : 'auto' });
+  });
+  event.addEventListener('toggle', () => {
+    if (event.open && photoIndex !== index) showPhoto(index);
+  });
+});
+const plan = document.querySelector('.drawing');
+const cutaway = document.querySelector('.cutaway');
+const planLink = document.querySelector('.plan-link');
+const facade = document.querySelector('.facade');
+planLink.addEventListener('click', () => {
+  plan.hidden = !plan.hidden;
+  cutaway.hidden = facade.hidden = !plan.hidden;
+  planLink.setAttribute('aria-pressed', String(!plan.hidden));
+  planLink.textContent = plan.hidden ? '天守指図を開く' : 'お城に戻る';
+});
+facade.addEventListener('click', () => {
+  const open = cutaway.classList.toggle('closed');
+  facade.setAttribute('aria-pressed', String(!open));
+  facade.textContent = open ? '吹抜けを見る' : '外観を見る';
+});
+const viewer = document.querySelector('.viewer');
+for (const button of document.querySelectorAll('.enlarge')) {
+  button.addEventListener('click', () => {
+    const picture = button.querySelector('img');
+    viewer.querySelector('img').src = picture.src;
+    viewer.querySelector('img').alt = picture.alt;
+    viewer.querySelector('p').textContent = button.parentElement.querySelector('figcaption').textContent;
+    viewer.showModal();
+  });
+}
+viewer.addEventListener('click', event => {
+  if (event.target === viewer) viewer.close();
+});
+
+// Drive both the standalone page and the embedded preview from their own scroll position.
+const clamp = value => Math.max(0, Math.min(1, value));
+const poseStrip = dance.querySelector('.poses');
+let frame;
+let lastY = -1;
+let lastPosition = -1;
+let userGallery = false;
+gallery.addEventListener('pointerdown', () => { userGallery = true });
+gallery.addEventListener('focusin', () => { userGallery = true });
+gallery.addEventListener('wheel', event => {
+  if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) userGallery = true;
+}, { passive: true });
+
+function sizePractice() {
+  const height = reader ? reader.clientHeight : window.innerHeight;
+  const spare = height - practice.offsetHeight;
+  const canPin = motion.matches && spare >= 72;
+  dance.classList.toggle('can-pin', canPin);
+  dance.style.setProperty('--pin-top', Math.max(36, spare / 2) + 'px');
+  lastY = -1;
+  queueDraw();
+}
+new ResizeObserver(sizePractice).observe(practice);
+
+
+function draw() {
+  frame = null;
+  const height = reader ? reader.clientHeight : window.innerHeight;
+  const stageRect = hero.getBoundingClientRect();
+  const danceRect = dance.getBoundingClientRect();
+  const filmRect = film.getBoundingClientRect();
+  const poseRect = poseStrip.getBoundingClientRect();
+  const waveTops = waves.map(section => section.getBoundingClientRect().top);
+  const moving = motion.matches;
+  stage.style.setProperty('--exit', moving ? clamp(-stageRect.top / stageRect.height) : 0);
+  const y = reader ? reader.scrollTop : window.scrollY;
+  if (y > 0 && stage.classList.contains('opening')) endOpening();
+  if (filmRect.bottom < 0 || filmRect.top > height) userGallery = false;
+  if (!userGallery && (lastY !== y || lastPosition < 0)) {
+    const pan = moving ? clamp((height - filmRect.top) / (height + filmRect.height)) : .5;
+    const position = Math.round(pan * (gallery.scrollWidth - gallery.clientWidth));
+    if (lastPosition !== position) gallery.scrollLeft = position;
+    lastPosition = position;
+  }
+  lastY = y;
+  waves.forEach((section, index) => {
+    section.style.setProperty('--shift', moving ? clamp((height - waveTops[index]) / height) : 1);
+  });
+  const progress = dance.classList.contains('can-pin')
+    ? clamp((height * .12 - danceRect.top) / (height * .58))
+    : clamp((height * .8 - poseRect.top) / (height * .64));
+  const beat = moving ? Math.min(4, Math.floor(progress * 5)) : 0;
+  if (beat !== lastScrollBeat && !practicing) showBeat(beat);
+  lastScrollBeat = beat;
+}
+function queueDraw() {
+  if (!frame) frame = requestAnimationFrame(draw);
+}
+(reader || window).addEventListener('scroll', queueDraw, { passive: true });
+window.addEventListener('resize', sizePractice);
+window.addEventListener('load', queueDraw);
+motion.addEventListener('change', sizePractice);
+sizePractice();
+draw();
+
+const entrances = document.querySelectorAll('.goal h2, .shout, .cast article, .print, .newsprint, .model, .end-castle');
+const reveal = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    reveal.unobserve(entry.target);
+    if (!motion.matches) continue;
+    if (entry.target.matches('.about-castle')) {
+      entry.target.animate([
+        { transform: 'none' },
+        { transform: 'scale(1.04,.94)', offset: .22 },
+        { transform: 'translateY(-7%) rotate(3deg)', offset: .54 },
+        { transform: 'none' }
+      ], { duration: beatMs, iterations: 3, easing: 'ease-in-out' });
+      continue;
+    }
+    if (entry.target.matches('.about h2')) {
+      entry.target.querySelector('i').animate([
+        { transform: 'rotate(-18deg) scale(.55)', opacity: 0 },
+        { transform: 'rotate(7deg) scale(1.14)', opacity: 1, offset: .58 },
+        { transform: 'none' }
+      ], { duration: 480, delay: 230, easing: 'ease-out', fill: 'backwards' });
+      continue;
+    }
+    if (entry.target.matches('.goal h2')) {
+      entry.target.querySelectorAll('.performer').forEach((dancer, i) => {
+        const sway = i % 2 ? 6 : -6;
+        dancer.animate([
+          { transform: 'translateY(110%)' },
+          { transform: 'translateY(-4%) rotate(' + sway + 'deg)', offset: .52 },
+          { transform: 'rotate(' + (-sway / 2) + 'deg)', offset: .79 },
+          { transform: 'none' }
+        ], { duration: 680, delay: i * 115, easing: 'ease-out', fill: 'backwards' });
+      });
+      continue;
+    }
+    const right = entry.target.matches('article:last-child, .model');
+    entry.target.animate([
+      { translate: (right ? '10%' : '-6%') + ' 38px', rotate: right ? '6deg' : '-5deg', opacity: .1 },
+      { translate: '0 -4px', rotate: '.8deg', opacity: 1, offset: .76 },
+      { translate: '0 0', rotate: '0deg', opacity: 1 }
+    ], { duration: 660, easing: 'ease-out' });
+  }
+}, { root: reader, threshold: .13 });
+entrances.forEach(item => reveal.observe(item));
+
+// Wait for the first scroll before the next scene can play, even on tall screens.
+function armAbout() {
+  document.querySelectorAll('.about h2, .wonder, .about-castle').forEach(item => reveal.observe(item));
+}
+if ((reader || document.documentElement).scrollTop) armAbout();
+else (reader || window).addEventListener('scroll', armAbout, { once: true, passive: true });
