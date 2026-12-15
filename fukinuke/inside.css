@@ -13,13 +13,14 @@
 }
 #hall { background:#081d4e; position:relative; color:white; --travel:0 }
 .hall-scene {
-  height:clamp(690px,100svh,1120px); position:sticky; top:0; overflow:clip;
+  height:clamp(690px,var(--page-height),1120px); position:relative; overflow:clip;
   display:grid; grid-template-columns:43% 57%; grid-template-rows:1fr 1fr;
   background:radial-gradient(#ffffff10 1px,transparent 1.3px) 0 0 / 7px 7px,
     repeating-conic-gradient(from -8deg at 27% 41%,#143d9d 0deg 9deg,transparent 9deg 18deg),var(--blue);
 }
-@media (prefers-reduced-motion:no-preference) and (min-height:660px) {
-  #hall { height:215svh }
+@media (prefers-reduced-motion:no-preference) {
+  #hall.can-pin { height:calc(var(--page-height) * 2.15) }
+  #hall.can-pin .hall-scene { position:sticky; top:0 }
 }
 .scroll-print {
   position:absolute; inset:0 0 0 37%; background:var(--sun);
@@ -90,7 +91,7 @@
   @keyframes tap-beat { to { translate:-50% 6px } }
 }
 @media(max-width:900px) {
-  .hall-scene { height:max(680px,100svh); grid-template-columns:100%; grid-template-rows:1fr auto }
+  .hall-scene { height:max(680px,var(--page-height)); grid-template-columns:100%; grid-template-rows:1fr auto }
   .scroll-print { inset:0 0 240px; clip-path:none }
   .scroll-print button { inset:0; width:100% }
   .scroll-print img { transform-origin:calc(38% + var(--travel)*30%) calc(93% - var(--travel)*85%); transform:scale(1.16) }
@@ -136,10 +137,7 @@ body:has(.stage.interior-view) .mast { opacity:0; pointer-events:none }
   .scroll-print img { object-position:50% calc(85% - var(--travel)*83%) }
   .mast nav { gap:1.5vw }
 }
-@media (prefers-reduced-motion:no-preference) and (min-height:620px) {
-  .model.raised { padding-bottom:0; height:calc(var(--plate-height) + 46svh) }
-  .model.raised .drawing { position:sticky; top:min(4svh,calc(97svh - var(--plate-height))) }
-}
-@media(max-height:659px) {
-  .hall-scene { position:relative }
+@media (prefers-reduced-motion:no-preference) {
+  .model.can-pin.raised { padding-bottom:0; height:calc(var(--plate-height) + var(--page-height) * .46) }
+  .model.can-pin.raised .drawing { position:sticky; top:min(calc(var(--page-height) * .04),calc(var(--page-height) * .97 - var(--plate-height))) }
 }

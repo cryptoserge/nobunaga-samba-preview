@@ -255,7 +255,7 @@ function visit(i) {
   places.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
   room.hidden=!i;
   dots.hidden=!!i;
-  placeNote.textContent=(i===1 && !matchMedia("(min-height:620px) and (prefers-reduced-motion:no-preference)").matches) ? "地階に建つ、金色の宝塔。" : notes[i];
+  placeNote.textContent=(i===1 && (!motion.matches || !plan.parentElement.classList.contains('can-pin'))) ? "地階に建つ、金色の宝塔。" : notes[i];
   if (i===1) plan.parentElement.classList.add('raised');
   if (plan.hidden) plan.parentElement.classList.remove('raised');
   if (!i && plan.parentElement.classList.contains('raised')) {

@@ -831,9 +831,21 @@ gallery.addEventListener('wheel', event => {
   if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) userGallery = true;
 }, { passive: true });
 
+// Mobile browser bars resize the viewport during a swipe. Keep one layout per width.
+const mobileLayout = matchMedia('(max-width: 700px), (pointer: coarse)');
+let pageWidth, pageHeight;
+function sizePage() {
+  const width = reader ? reader.clientWidth : window.innerWidth;
+  if (mobileLayout.matches && width === pageWidth) return;
+  pageWidth = width;
+  pageHeight = reader ? reader.clientHeight : window.innerHeight;
+  document.documentElement.style.setProperty('--page-height', pageHeight + 'px');
+  dance.classList.toggle('compact', pageHeight <= 740);
+  sizePractice();
+}
+
 function sizePractice() {
-  const height = reader ? reader.clientHeight : window.innerHeight;
-  const spare = height - practice.offsetHeight;
+  const spare = pageHeight - practice.offsetHeight;
   const canPin = motion.matches && spare >= 72;
   dance.classList.toggle('can-pin', canPin);
   dance.style.setProperty('--pin-top', Math.max(36, spare / 2) + 'px');
@@ -845,7 +857,7 @@ new ResizeObserver(sizePractice).observe(practice);
 
 function draw() {
   frame = null;
-  const height = reader ? reader.clientHeight : window.innerHeight;
+  const height = pageHeight;
   const stageRect = hero.getBoundingClientRect();
   const danceRect = dance.getBoundingClientRect();
   const filmRect = film.getBoundingClientRect();
@@ -877,10 +889,10 @@ function queueDraw() {
   if (!frame) frame = requestAnimationFrame(draw);
 }
 (reader || window).addEventListener('scroll', queueDraw, { passive: true });
-window.addEventListener('resize', sizePractice);
+window.addEventListener('resize', sizePage);
 window.addEventListener('load', queueDraw);
 motion.addEventListener('change', sizePractice);
-sizePractice();
+sizePage();
 draw();
 
 const entrances = document.querySelectorAll('.goal h2, .shout, .cast article, .print, .newsprint, .model');
