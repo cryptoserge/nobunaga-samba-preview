@@ -662,6 +662,9 @@ footer .edge { width: 100%; left: 0; transform: none }
 .viewer::backdrop { background: #080d29ee }
 .viewer form { text-align: right }
 .viewer button { width: 45px; height: 45px; font: 35px/1 sans-serif }
+#lesson-video { width:min(94%, 1000px, calc((100dvh - 116px) * 16 / 9)) }
+#lesson-video iframe { display:block; width:100%; aspect-ratio:16/9; border:0; background:black }
+#lesson-video a { color:var(--sun) }
 .viewer img { max-height: 72dvh; object-fit: contain }
 .viewer p { margin-top: 10px; font-size: 14px; text-align: center }
 @media(max-width: 900px) {

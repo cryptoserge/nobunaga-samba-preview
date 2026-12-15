@@ -9,8 +9,8 @@
 <meta name="description" content="安土と近江を、歌って踊って。信長サンバの振り付け、出演予定と記録、1,000人踊りの参加人数をご紹介します。">
 <link rel="preload" as="image" href="assets/tenshu-sashizu.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/azuchi-floors.webp" fetchpriority="high">
-<link rel="stylesheet" href="samba.css?v=arm14">
-<script src="samba.js?v=arm14" defer></script>
+<link rel="stylesheet" href="samba.css?v=lesson15">
+<script src="samba.js?v=lesson15" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">本文へ</a>
@@ -455,7 +455,7 @@
         <p class="step-copy">右手を右にひらいて。</p>
         <div class="lesson-actions">
           <button class="button demo" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#play"/></svg><span>動きを見る</span></button>
-          <a class="line-link" target="_blank" rel="noopener" href="https://youtu.be/5s5-2dyCnS8?t=2599">伴先生と動画で練習する <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="line-link" target="_blank" rel="noopener" href="https://youtu.be/1G73nefC49s">動画で振り付けを見る <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
         <p class="follow">お手本は鏡と同じ向きです。「もう一度、左」を押すと、左手の動きを大きく見られます。</p>
       </div>
@@ -597,7 +597,7 @@
       <div class="faq-title"><h2>よくある質問</h2></div>
       <details><summary>初めてでも一緒に踊れますか？</summary><p>もちろんです。右手、左手の順に横へひらき、胸の前で手拍子を3回。次は右手を胸の前に出し、左手を重ねて、もう一度左手を出します。　<a href="#dance">サビの振り付け</a>を見ながら、一緒にやってみましょう。</p></details>
       <details><summary>次はいつ、どこで踊れますか？</summary><p>日時と会場が決まり次第、<a href="#next">次の出演予定</a>でお知らせします。参加方法は各イベントの案内をご覧ください。</p></details>
-      <details><summary>動画で練習できますか？</summary><p><a href="https://youtu.be/5s5-2dyCnS8?t=2599" target="_blank" rel="noopener">浄厳院での振り付けレッスン（YouTube）</a>で、伴先生と一緒にサビを踊りましょう。動画は振り付けの説明から始まります。</p></details>
+      <details><summary>動画で練習できますか？</summary><p><a href="https://youtu.be/1G73nefC49s" target="_blank" rel="noopener">約1分のお手本動画（YouTube）</a>を見ながら、一緒に踊りましょう。<br>サビをゆっくり覚えたい方は、<a href="https://youtu.be/5s5-2dyCnS8?t=2599" target="_blank" rel="noopener">浄厳院での伴先生のレッスン（YouTube）</a>をどうぞ。振り付けの説明から始まります。</p></details>
       <details><summary>1,000人踊りの数え方は？</summary><p>「1,000人踊り」は、各回で一緒に踊った方の延べ人数です。例えば、春と秋の2回の催しで踊った方は、延べ2人と数えます。レギュラー演者と見学の方は含みません。<a href="#journal">会場ごとの記録を見る</a></p></details>
       <details><summary>歌に出てくる「天守指図」って何？</summary><p>「てんしゅさしず」と読みます。安土城の天主の間取りを描いた図面です。中央には地階から三階まで続く大きな吹抜けがあります。<a href="#story">天守指図とお城の中を見る</a></p></details>
       <details><summary>学校や地域で曲を使えますか？</summary><p>音源を流したいときや、振り付けを使って踊りたいときは、行事名、開催日、使い方を添えて<a href="#contact">会の窓口</a>へご相談ください。動画を公開する予定があれば、掲載先もお知らせください。</p></details>
@@ -635,7 +635,12 @@
     <p class="cue"></p>
     <button type="button" class="button replay">もう一度見る</button>
   </dialog>
-  <dialog class="viewer" aria-label="拡大写真">
+  <dialog class="viewer" id="lesson-video" aria-label="信長サンバの振り付け練習動画">
+    <form method="dialog"><button aria-label="閉じる" type="submit">×</button></form>
+    <iframe title="信長サンバ｜振り付け練習動画" data-src="https://www.youtube.com/embed/1G73nefC49s?playsinline=1&amp;autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <p><a class="line-link" href="https://youtu.be/1G73nefC49s" target="_blank" rel="noopener">YouTubeで見る <svg aria-hidden="true"><use href="#arrow"/></svg></a></p>
+  </dialog>
+  <dialog class="viewer" id="photo-viewer" aria-label="拡大写真">
     <form method="dialog"><button aria-label="閉じる" type="submit">×</button></form>
     <img alt="">
     <p></p>

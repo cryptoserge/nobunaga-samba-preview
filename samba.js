@@ -786,7 +786,25 @@ facade.addEventListener('click', () => {
   facade.setAttribute('aria-pressed', String(!open));
   facade.textContent = open ? '吹抜けを見る' : '外観を見る';
 });
-const viewer = document.querySelector('.viewer');
+const videoDialog = document.querySelector('#lesson-video');
+const videoLink = dance.querySelector('.lesson-actions a');
+const player = videoDialog.querySelector('iframe');
+if (location.protocol !== 'file:') {
+  videoLink.setAttribute('aria-haspopup', 'dialog');
+  videoLink.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    stopLesson();
+    videoDialog.showModal();
+    player.src = player.dataset.src;
+  });
+  videoDialog.addEventListener('close', () => player.removeAttribute('src'));
+  videoDialog.addEventListener('click', event => {
+    if (event.target === videoDialog) videoDialog.close();
+  });
+}
+
+const viewer = document.querySelector('#photo-viewer');
 for (const button of document.querySelectorAll('.enlarge')) {
   button.addEventListener('click', () => {
     const picture = button.querySelector('img');
