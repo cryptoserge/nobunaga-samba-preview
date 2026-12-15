@@ -9,8 +9,8 @@
 <meta name="description" content="安土と近江を、歌って踊って。信長サンバの振り付け、出演予定と記録、1,000人踊りの参加人数をご紹介します。">
 <link rel="preload" as="image" href="assets/tenshu-sashizu.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/azuchi-floors.webp" fetchpriority="high">
-<link rel="stylesheet" href="samba.css?v=cue18">
-<script src="samba.js?v=cue18" defer></script>
+<link rel="stylesheet" href="samba.css?v=cast19">
+<script src="samba.js?v=cast19" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">本文へ</a>
@@ -24,7 +24,7 @@
       </filter>
       <filter id="indigo-stage" color-interpolation-filters="sRGB">
         <feColorMatrix values="0 0 0 0 0   0 0 0 0 0   0 0 0 0 0   -6 -1 7 0 0" result="cool"/>
-        <feColorMatrix in="SourceGraphic" values=".55 0 0 0 0  0 1.07 0 0 .07  0 0 1.42 0 .30  0 0 0 1 0"/>
+        <feColorMatrix in="SourceGraphic" values=".8 0 0 0 0  0 1.06 0 0 .025  0 0 1.27 0 .105  0 0 0 1 0"/>
         <feComposite in2="cool" operator="in"/>
         <feComposite in2="SourceGraphic" operator="atop"/>
       </filter>
@@ -37,15 +37,6 @@
       <symbol id="play" viewBox="0 0 24 24">
         <path d="M6 4Q6 1 9 3L21 10Q24 12 21 14L9 21Q6 23 6 20Z" fill="currentColor"/>
       </symbol>
-      <clipPath id="bandana" clipPathUnits="objectBoundingBox">
-        <path transform="scale(.001851852 .001333333)" d="M207 750L171 750 175 717 138 637 105 566 70 548 57 547 74 501 81 425 86 374 95 330 101 279Q104 240 132 221L158 193 171 175 162 152 152 146 149 124 154 113 151 80Q153 57 183 48Q225 42 247 64L256 83 263 119Q272 127 262 148L250 169 236 198 248 201 254 217 282 237 306 304 321 388 325 406 356 417Q396 416 414 432L493 396Q501 394 500 406L426 442Q442 461 418 450L411 450Q411 468 397 461L384 474 351 464 313 450 313 473 326 485 355 489 357 524 353 564 339 598 330 602 329 596 306 598 318 588 326 566 325 550Q316 585 307 578L314 548 319 535 312 510 306 532 310 578 296 604 321 624 291 625 284 651 274 700 266 750Z"/>
-      </clipPath>
-      <clipPath id="raise" clipPathUnits="objectBoundingBox">
-        <path transform="scale(.0014705882 .0011904762)" d="M336 840L341 702 308 683 341 521 313 459 201 374 206 288 146 236 112 208 103 204 88 246 80 243 96 196 71 188 97 188 101 183Q65 163 72 157L111 161 126 115 133 118 118 166 144 201 220 249 241 260 294 302 340 322 358 330 384 323Q357 303 368 262Q363 217 410 212Q455 201 464 266L469 268 467 291 460 300 444 312 439 330 456 348 481 347 504 361 511 379 539 404 573 495 559 586 590 617 636 647 628 652 578 631 564 636 551 607 579 840Z"/>
-      </clipPath>
-      <clipPath id="step" clipPathUnits="objectBoundingBox">
-        <path transform="scale(.0010204082 .0010416667)" d="M281 960L281 902 309 868 325 820 372 772 395 704 410 585 455 548 446 522 424 493 372 501 305 479 285 392 257 394 218 434 207 444 211 430 177 475 169 471 193 433 205 405 274 368Q351 340 498 340L535 335 543 323 539 295Q529 270 558 248Q570 219 611 226Q664 236 655 308L654 323 635 358 669 378 717 409 788 438 844 462 879 502 870 537 853 508 842 485 824 476 794 491 726 551 655 531 618 555 600 574 631 616 652 673 627 692 656 769 636 777 653 842 660 960 578 960 553 823 516 752 477 752 441 847 397 892 337 913 308 960Z"/>
-      </clipPath>
     </defs>
   </svg>
   <header class="mast">
@@ -140,15 +131,16 @@
               </g>
               <use href="#aisle" transform="translate(500) scale(-1 1)"/>
               <path fill="currentColor" d="M139 213H361V220H139ZM143 460H357V469H143Z"/>
-              <path fill="var(--red)" d="M209 457V445H291V457Z"/>
-              <g stroke-width="4">
-                <path fill="var(--paper)" d="M220 444V437H280V444ZM230 436V407H270V436Z"/>
-                <path fill="var(--red)" d="M236 435V406H264V435Z"/>
-                <path fill="var(--sun)" d="M245 435V413H255V435Z"/>
-                <path fill="currentColor" d="M214 397Q230 400 250 379Q271 400 286 397L278 406H222Z"/>
-                <path fill="none" stroke="var(--sun)" stroke-width="3" d="M224 400H276"/>
-                <path d="M250 382V354M242 377H258M244 370H256M246 363H254"/>
-                <circle cx="250" cy="352" r="4" fill="var(--sun)"/>
+              <g stroke-width="4" stroke-linejoin="round">
+                <path fill="var(--red)" d="M197 458V445H303V458Z"/>
+                <path fill="#ffbd32" d="M206 445V436H294V445ZM215 436V393H285V436Z"/>
+                <path fill="var(--red)" d="M226 436V393H274V436Z"/>
+                <path fill="var(--sun)" d="M237 436V406H263V436Z"/>
+                <path d="M250 407V436M211 398H289"/>
+                <path fill="currentColor" d="M194 381Q219 386 250 358Q281 386 306 381L296 393H204Z"/>
+                <path fill="none" stroke="var(--sun)" stroke-width="4" d="M203 386Q250 392 297 386"/>
+                <path d="M250 360V343M238 357H262M242 350H258"/>
+                <circle cx="250" cy="343" r="5" fill="var(--sun)"/>
               </g>
               <!-- 三階の回廊と渡り橋。手前を切り、奥へ折れる欄干を見せる。 -->
               <g stroke-width="3">
@@ -250,15 +242,6 @@
             <use href="#kasumi" transform="translate(-59 405)"/>
             <use href="#kasumi" transform="translate(563 460) scale(-1.2 1.2)"/>
           </g>
-          <g class="well-key" text-anchor="middle" stroke="none">
-            <path d="M95 233H173M95 451H173" stroke="white" stroke-width="7" stroke-dasharray="9 5"/>
-            <path d="M95 265V419M84 278L95 263L106 278M84 406L95 421L106 406" fill="none" stroke="white" stroke-width="15"/>
-            <path d="M95 265V419M84 278L95 263L106 278M84 406L95 421L106 406" fill="none" stroke="var(--red)" stroke-width="7"/>
-            <path fill="var(--ink)" stroke="white" stroke-width="4" d="M14 253H75V431H14Z"/>
-            <text x="45" y="306" fill="white" font-size="45">吹<tspan x="45" dy="51">抜</tspan><tspan x="45" dy="51">け</tspan></text>
-            <path fill="var(--sun)" stroke="var(--ink)" stroke-width="4" d="M6 205H115V253H6ZM6 431H115V479H6Z"/>
-            <text x="60" y="241" fill="var(--ink)" font-size="33">三階<tspan x="60" dy="226">地階</tspan></text>
-          </g>
           <g class="gleam" stroke="none">
             <path d="M160 33 184 51 154 42ZM175 8 193 41 184 7ZM146 62 182 66 147 71Z"/>
             <path d="M340 33 316 51 346 42ZM325 8 307 41 316 7ZM354 62 318 66 353 71Z"/>
@@ -315,9 +298,9 @@
         </div>
         <div class="lead-layer cutout"><img src="assets/noburo-natural.webp" alt="マイクを握り、客席に手を差し出すヒストリア・ノブロウ" width="1254" height="1254" fetchpriority="high"></div>
         <div class="fan-layer cutout"><img src="assets/ban-fan.webp" alt="扇を胸元に構えて笑う振付の伴綾子さん" width="650" height="867"></div>
-        <div class="bandana-layer cutout"><img src="assets/ban-bandana.webp" alt="紺のバンダナを巻いて踊るDANCE STUDIO BANのメンバー" width="540" height="750"></div>
-        <div class="raise-layer cutout"><img src="assets/ban-raise.webp" alt="きぬがさまつりで笑顔で腕を上げるDANCE STUDIO BANの踊り手" width="680" height="840"></div>
-        <div class="step-layer cutout"><img src="assets/ban-step.webp" alt="両腕を広げてステップを踏む踊り手" width="980" height="960"></div>
+        <div class="bandana-layer cutout"><img src="assets/ban-bandana-hd.webp" alt="紺のバンダナを巻いて踊るDANCE STUDIO BANのメンバー" width="1064" height="1478"></div>
+        <div class="raise-layer cutout"><img src="assets/ban-raise-hd.webp" alt="きぬがさまつりで笑顔で腕を上げるDANCE STUDIO BANの踊り手" width="1128" height="1394"></div>
+        <div class="step-layer cutout"><img src="assets/ban-step-hd.webp" alt="両腕を広げてステップを踏む踊り手" width="1254" height="1254"></div>
         <span class="burst" aria-hidden="true"></span>
       </div>
       </div>
@@ -539,8 +522,8 @@
           </article>
           <article>
             <div class="portrait trio">
-              <img src="assets/ban-raise.webp" alt="" loading="lazy">
-              <img src="assets/ban-step.webp" alt="" loading="lazy">
+              <img src="assets/ban-raise-hd.webp" alt="" loading="lazy">
+              <img src="assets/ban-step-hd.webp" alt="" loading="lazy">
               <img src="assets/ban-fan.webp" alt="伴綾子さんとDANCE STUDIO BANの踊り手たち" loading="lazy">
             </div>
             <h3 lang="en">DANCE STUDIO BAN</h3>

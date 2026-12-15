@@ -185,15 +185,15 @@ function interior(canvas,camera,t,spread) {
   for(const x of [-4.5,-1.5,1.5,4.5])column(x,10);
   for(const z of [7,4,1])for(const side of [-1,1])column(side*4.5,z);
   // One gilt tower under the stage.
-  const a=-1.35;
-  plate(blueInk,a-1.54,a+1.54,0,.36,5);
-  plate(foil,a-1.1,a+1.1,.36,2.7,5);
-  for(let i=-1;i<=1;i++)plate(yoke,a+i-.07,a+i+.07,.36,2.6,5);
-  for(let i=0;i<4;i++)plate('#fff3a3',a-1.2,a+1.2,2.1+i*.16,2.17+i*.16,5);
-  poly(blueInk,[a-1.87,2.55,5],[a-1,2.85,5],[a,3.62,5],[a+1,2.85,5],[a+1.87,2.55,5]);
-  plate(foil,a-1.87,a+1.87,2.52,2.6,5);
-  plate(foil,a-.06,a+.06,3.4,4.75,5);
-  for(let i=0;i<6;i++)plate(foil,a-.25+i*.03,a+.25-i*.03,3.53+i*.18,3.63+i*.18,5);
+  const a=-1;
+  plate(blueInk,a-2.2,a+2.2,0,.5,5);
+  plate(foil,a-1.6,a+1.6,.5,3.8,5);
+  for(let i=-1;i<=1;i++)plate(yoke,a+1.45*i-.1,a+1.45*i+.1,.5,3.7,5);
+  for(let i=0;i<4;i++)plate('#fff3a3',a-1.7,a+1.7,2.9+i*.22,3+i*.22,5);
+  poly(blueInk,[a-2.7,3.6,5],[a-1.4,4,5],[a,5.1,5],[a+1.4,4,5],[a+2.7,3.6,5]);
+  plate(foil,a-2.7,a+2.7,3.55,3.7,5);
+  plate(foil,a-.09,a+.09,4.85,6.75,5);
+  for(let i=0;i<6;i++)plate(foil,a-.36+i*.04,a+.36-i*.04,5+i*.25,5.15+i*.25,5);
   // Projecting boards and supporting braces.
   for(const x of [.3,2,3.8])poly(blueInk,[x,7.95,4],[x,7.6,4],[x,5,9],[x,5.6,9]);
   deck('#b46126',-.5,4.5,4,10,8);

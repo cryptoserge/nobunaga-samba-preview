@@ -232,7 +232,7 @@ function paintCastle(t) {
   };
   const tilt = ease(1.9,2.64), rise = ease(3.4,6.1), front = ease(6.32,7.22);
   const lookIn = ease(2.55,3.38) * (1-ease(3.86,4.94));
-  const pitch = (90 - 44*tilt - 28*rise - 18*front + 21*lookIn) * Math.PI/180;
+  const pitch = (90 - 44*tilt - 18*tilt*(1-ease(2.67,3.32)) - 28*rise - 18*front + 21*lookIn) * Math.PI/180;
   const yaw = (-5 - 23*tilt - 5*rise) * (1-front) * Math.PI/180;
   const c = Math.cos(yaw), s = Math.sin(yaw), up = Math.cos(pitch), depth = Math.sin(pitch);
   const closeUp = ease(2.21,2.99) * (1-ease(4.13,6.88));
@@ -346,7 +346,7 @@ function paintCastle(t) {
   }
   // The central pagoda descends with the basement, inside the open well.
   if (t>2.2 && t<4.95) {
-    const k=ease(2.2,2.69), z=4.9-4*ease(3.97,4.57);
+    const k=ease(2.2,2.69);
     // Keep the bottom of the well distinct from the paper and tatami above it.
     ctx.save();
     ctx.globalAlpha = k;
@@ -357,12 +357,16 @@ function paintCastle(t) {
     pool.addColorStop(1,navy);
     flat(atrium,4.9,pool);
     ctx.restore();
-    const baseRing = expand(outlines[5],.54*k);
+  }
+  // Draw above the first floor so the back edge of the well cannot hide the spire.
+  function pagoda() {
+    const k=ease(2.2,2.69), z=4.9-4*ease(3.97,4.57);
+    const baseRing = expand(outlines[5],.84*k);
     flat(expand(baseRing,1.37),z,navy);
-    walls(baseRing,z,z+3.2*k,vermilion,true);
-    roof(baseRing,z+3.1*k,z+4.7*k,1.64,.12);
-    line(point([0,0],z+4.6*k),point([0,0],z+7*k),navy,3.5);
-    for (let j=0;j<3;j++) line(point([-.4,0],z+(5+j*.6)*k),point([.4,0],z+(5+j*.6)*k),gold,2);
+    walls(baseRing,z,z+4.6*k,vermilion,true);
+    roof(baseRing,z+4.5*k,z+6.9*k,1.64,.12);
+    line(point([0,0],z+6.8*k),point([0,0],z+10*k),navy,5);
+    for (let j=0;j<3;j++) line(point([-.75,0],z+(7.5+j*.85)*k),point([.75,0],z+(7.5+j*.85)*k),gold,4);
   }
   // Six Blender v06 floor finishes, in 960px squares at 24px/m.
   function flooring(i,z,amount) {
@@ -472,6 +476,7 @@ function paintCastle(t) {
     if (wall<1) {
       const floor=ease(start-.06,start+.12);
       if (floor) flooring(i,z,floor);
+      if (i===0) pagoda();
       if (i<3) frame(rim,z,top,start);
       frame(ring,z,top,start);
     }
@@ -534,7 +539,7 @@ function animateCastle(event) {
   openKeep(0);
   let checkedImages = false;
   function render() {
-    // Give the open gallery 840ms before the two 240ms roof beats.
+    // Linger on the pagoda before the gallery and two 240ms roof beats.
     const seconds = title.currentTime / 1000;
     // If the network is slow, hold the title just before the plan unfolds.
     if (!checkedImages && seconds >= .7) {
@@ -550,8 +555,9 @@ function animateCastle(event) {
       }
     }
     const t = seconds < 1.77 ? mix(0, 2.2, seconds / 1.77)
-      : seconds < 2.22 ? mix(2.2, 3.25, (seconds - 1.77) / .45)
-      : seconds < 3.06 ? mix(3.25, 4.3, (seconds - 2.22) / .84)
+      : seconds < 1.99 ? mix(2.2, 2.66, (seconds - 1.77) / .22)
+      : seconds < 2.31 ? mix(2.66, 2.78, (seconds - 1.99) / .32)
+      : seconds < 3.06 ? mix(2.78, 4.3, (seconds - 2.31) / .75)
       : seconds < 3.54 ? mix(4.3, 6.4, (seconds - 3.06) / .48)
       : mix(6.4, 10.2, (seconds - 3.54) / 3.06);
     if (t >= 1.8) paintCastle(Math.min(t, 7.22));
