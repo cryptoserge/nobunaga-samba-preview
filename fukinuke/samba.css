@@ -230,11 +230,13 @@ main { overflow: clip }
   .opening .well-key { animation: well-key-in var(--intro) both }
   .opening .azuchi .mist { animation: mist-in var(--intro) both; transform-origin: center }
   .opening .azuchi .gleam { animation: gleam-in var(--intro) both; transform-origin: 50% 10% }
-  .opening :is(.cutout,.burst) { animation: on-stage var(--intro) both }
+  .opening :is(.cutout,.burst,.confetti) {
+    animation: on-stage .657s calc(var(--intro) - .657s + var(--stagger, 0s)) both;
+  }
   .opening .invitation > * { animation: invite-in var(--intro) both }
-  .opening :is(.fan-layer,.bandana-layer) { animation-delay: .04s }
-  .opening :is(.raise-layer,.step-layer) { animation-delay: .08s }
-  .opening .confetti { animation: paper-in var(--intro) both }
+  .opening :is(.fan-layer,.bandana-layer) { --stagger: .04s }
+  .opening :is(.raise-layer,.step-layer) { --stagger: .08s }
+  .opening .confetti { animation-name: paper-in }
   .opening .samba-logo { pointer-events: none }
 }
 @keyframes title-in {
@@ -288,11 +290,11 @@ main { overflow: clip }
   93.432%,100.000% { opacity: 0; transform: scale(1.22) }
 }
 @keyframes on-stage {
-  0.000%,91.240% { opacity: 0; translate: 0 32% }
-  96.712% { opacity: 1; translate: 0 -2% }
-  100.000% { opacity: 1; translate: 0 0 }
+  0% { opacity: 0; translate: 0 32% }
+  62.466% { opacity: 1; translate: 0 -2% }
+  100% { opacity: 1; translate: 0 0 }
 }
-@keyframes paper-in { 0.000%,57.200% { opacity: 0 } 65.120%,100.000% { opacity: 1 } }
+@keyframes paper-in { 0% { opacity: 0 } 62.466%,100% { opacity: 1 } }
 @keyframes invite-in { 0.000%,92.336% { opacity: 0 } 100.000% { opacity: 1 } }
 @keyframes unpack { from { transform: scale(.86); opacity: 0 } }
 @font-face { font-family: Festival; src: url("assets/dela-lower.woff2") format("woff2"); font-display: swap }

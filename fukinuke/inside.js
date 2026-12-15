@@ -210,7 +210,7 @@ function interior(canvas,camera,t,spread) {
     deck('#eb9a36',-4.5,4.5,-1.2,-.78,12);
     rail(-4.5,4.5,12,-.78);
   }
-  driftingPaper(g,w,h,t,50,Math.min(w,h)*.021,true);
+  if (canvas !== dive) driftingPaper(g,w,h,t,50,Math.min(w,h)*.021,true);
 }
 const dive = stage.querySelector('.dive');
 const stageEye = [0,6.9,-2,1.35,9.2,1.31];

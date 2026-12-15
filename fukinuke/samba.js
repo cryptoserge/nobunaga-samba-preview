@@ -129,9 +129,9 @@ function driftingPaper(g,w,h,t,count,size,gilded) {
 }
 
 let paperFrame, paperVisible=false, launchTime=null;
-function tossPaper(duration) {
-  launchTime = performance.now() + duration - 1890;
-}
+scatter.addEventListener('animationstart', event => {
+  if (event.animationName === 'paper-in') launchTime = performance.now() - event.elapsedTime * 1000;
+});
 function paintPaper(now) {
   cancelAnimationFrame(paperFrame);
   if (!paperVisible) return;
@@ -157,7 +157,7 @@ function paintPaper(now) {
   if (launchTime!==null && now>=launchTime) {
     for (let i=0;i<156;i++) {
       const side=i%2?1:-1, first=i<36;
-      const age=(now-launchTime-(first?0:1044)-i*73%480)/1000;
+      const age=(now-launchTime-(first?0:140)-i*73%300)/1000;
       if (age<0 || age>4) continue;
       const reach=first ? .08+i*7%20/100 : .1+i*29%71/100;
       const rise=first ? .22+i*7%27/100 : .34+i*43%55/100;
@@ -167,7 +167,7 @@ function paintPaper(now) {
       drawPaper(paperInk,i,x,y,size*(.8+i%7*.12),age*1.3,side*(i+2.7*age),false);
     }
     paperInk.globalAlpha=1;
-    if (now-launchTime>5540) launchTime=null;
+    if (now-launchTime>4440) launchTime=null;
   }
   if (motion.matches) paperFrame=requestAnimationFrame(paintPaper);
 }
@@ -532,8 +532,6 @@ function animateCastle(event) {
   if (event.animationName !== 'title-in') return;
   const title = event.currentTarget.getAnimations().find(a => a.animationName === 'title-in');
   if (!title) return;
-  const duration = title.effect.getTiming().duration;
-  tossPaper(duration);
   openKeep(0);
   let checkedImages = false;
   function render() {
@@ -578,6 +576,7 @@ function openStage() {
   if (!motion.matches || stage.classList.contains('opening')) return;
   if (!(reader || document.documentElement).scrollTop) {
     fitOpening();
+    launchTime = null;
     stage.classList.add('opening');
   }
   playTitle();
