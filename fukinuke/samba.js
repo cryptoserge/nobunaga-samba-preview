@@ -362,10 +362,10 @@ function paintCastle(t, ctx = modelCanvas.getContext('2d'), sheet = false) {
   // Draw above the first floor so the back edge of the well cannot hide the spire.
   function pagoda() {
     const k=ease(2.2,2.69), z=4.9-4*ease(3.97,4.57);
-    const baseRing = expand(outlines[5],.84*k);
+    const baseRing = expand(outlines[5],.66*k);
     flat(expand(baseRing,1.37),z,navy);
-    walls(baseRing,z,z+4.6*k,sheet ? gold : vermilion,true);
-    roof(baseRing,z+4.5*k,z+6.9*k,1.64,.12);
+    walls(baseRing,z,z+5*k,sheet ? gold : vermilion,true);
+    roof(baseRing,z+4.9*k,z+6.9*k,1.64,.12);
     line(point([0,0],z+6.8*k),point([0,0],z+10*k),navy,5);
     for (let j=0;j<3;j++) line(point([-.75,0],z+(7.5+j*.85)*k),point([.75,0],z+(7.5+j*.85)*k),gold,4);
   }
