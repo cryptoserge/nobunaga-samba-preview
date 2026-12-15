@@ -1,0 +1,147 @@
+@font-face { font-family: Hall; src: url("assets/dela-hall.woff2") format("woff2"); font-display: swap }
+#hall,.grandstand,.places { --display: Hall,Festival,Dela,"Hiragino Sans",sans-serif }
+.jump,.dive { display:none }
+.opening .jump {
+  display:block; position:absolute; bottom: max(28px,calc(100% - var(--scene) + 36px));
+  left:50%; translate:-50%; z-index:9; background:var(--ink); color:white;
+  border:2px solid white; border-radius:28px; padding:8px 20px; font-size:13px;
+}
+.jump span { color:var(--sun); font-size:10px; margin-left:6px }
+.opening .dive {
+  display:block; position:absolute; z-index:6; pointer-events:none;
+  inset:0; width:100%; height:var(--scene); opacity:0;
+}
+#hall { background:#081d4e; position:relative; color:white; --travel:0 }
+.hall-scene {
+  height:clamp(690px,100svh,1120px); position:sticky; top:0; overflow:clip;
+  display:grid; grid-template-columns:43% 57%; grid-template-rows:1fr 1fr;
+  background:radial-gradient(#ffffff10 1px,transparent 1.3px) 0 0 / 7px 7px,
+    repeating-conic-gradient(from -8deg at 27% 41%,#143d9d 0deg 9deg,transparent 9deg 18deg),var(--blue);
+}
+@media (prefers-reduced-motion:no-preference) and (min-height:660px) {
+  #hall { height:215svh }
+}
+.scroll-print {
+  position:absolute; inset:0 0 0 37%; background:var(--sun);
+  clip-path:polygon(13% 0,100% 0,100% 100%,0 100%); overflow:hidden;
+}
+.scroll-print button { position:absolute; inset:0 0 0 9px; width:calc(100% - 9px); height:100%; clip-path:inherit }
+.scroll-print img {
+  position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover;
+  object-position:50% calc(100% - var(--travel)*100%); transform-origin:calc(23% + var(--travel)*64%) calc(92% - var(--travel)*78%);
+  transform:scale(1.12); transition:object-position .18s,transform-origin .18s;
+}
+.scroll-print button:focus-visible { outline-offset:-6px }
+.scroll-print button span { position:absolute; bottom:15%; right:4%; font:700 27px/48px sans-serif; width:48px; border-radius:50%; background:var(--paper); color:var(--ink); box-shadow:3px 4px var(--ink) }
+.scroll-print button:hover span { background:var(--sun) }
+.scroll-print figcaption { position:absolute; right:3%; bottom:9%; color:white; font-size:12px; background:#07183abf; padding:1px 8px; pointer-events:none }
+.hall-title {
+  z-index:1; align-self:end; width:max-content; pointer-events:none; margin:0 0 3vh 11%; rotate:-6deg;
+}
+.hall-title span {
+  display:block; width:fit-content; background:var(--red); padding:.39em .85em; margin:0 0 .52em -.3em;
+  font:clamp(16px,1.67vw,30px)/1.3 var(--display); box-shadow:.18em .2em var(--ink);
+}
+.hall-title h2 {
+  font-size:min(7.1vw,11svh,137px); letter-spacing:-.08em; line-height:1.1;
+  text-shadow:.062em .08em #071d4b; -webkit-text-stroke:.05em #071d4b; paint-order:stroke fill;
+}
+.hall-title em { color:var(--sun); font-size:1.45em; font-style:normal; white-space:nowrap }
+.hall-guide { position:relative; grid-area:2/1; margin:3vh 12% 0; max-width:520px }
+.levels,.places { display:flex; gap:9px }
+.levels button,.places button {
+  min-height:46px; padding:6px 1.08em; border:2px solid #fff; border-radius:2em;
+  font:clamp(16px,1.3vw,24px)/1.2 var(--display);
+}
+.levels button[aria-pressed=true],.places button[aria-pressed=true] { background:var(--sun); border-color:var(--sun); color:var(--ink); box-shadow:3px 4px #061b4b }
+.legend { margin:2.6vh 0 1vh; min-height:10em }
+.legend h3 { font-size:clamp(20px,2.03vw,32px); letter-spacing:-.06em; color:var(--sun) }
+.legend p { max-width:24em; margin-top:.65em; font-size:clamp(15px,1.16vw,20px); line-height:1.85; text-wrap:pretty }
+.hall-guide a { font-size:clamp(15px,1.18vw,20px); margin:0; border-bottom:2px solid; padding:0 0 .2em; gap:1em }
+.hall-guide a svg { rotate:90deg }
+.hall-guide a:after { display:none }
+.goal { background:linear-gradient(transparent 89%,white 89%),repeating-conic-gradient(from 5deg at 50% 25%,#b51f0b55 0 8deg,transparent 8deg 18deg),var(--surface) }
+.grandstand { position:relative; margin:3em auto 0; width:min(1140px,100%) }
+.grandstand h3 { position:relative; z-index:1; width:fit-content; margin:0 auto -.6em; background:var(--sun); color:var(--ink); font-size:clamp(15px,2vw,28px); rotate:-3deg; padding:.35em .9em; box-shadow:.15em .18em var(--ink) }
+.audience { display:block; width:100%; background:var(--ink); border-block:5px solid var(--sun); aspect-ratio:45/13 }
+.count-key { display:block; margin:16px auto 10px; font-size:14px; line-height:1.6 }
+.preview-cheer { font-size:15px; color:var(--ink); background:white; padding:10px 22px; border-radius:36px; box-shadow:3px 4px var(--ink) }
+.preview-cheer[aria-pressed=true],.preview-cheer:hover { background:var(--sun) }
+.notice { padding-top:calc(4vw + 35px); background-color:white }
+.notice .edge { display:none }
+.story { padding-bottom:calc(var(--gap) + var(--edge)) }
+.faq { padding-top:var(--gap) }
+.drawing .sheet { position:relative; width:min(100%,450px); margin:auto; aspect-ratio:646/740; box-shadow:7px 8px #050f33 }
+.drawing .sheet img { rotate:0deg; width:100% }
+.sheet canvas { position:absolute; inset:0; width:100%; height:100% }
+.drawing button { width:auto; aspect-ratio:auto; color:white; margin:0; height:auto }
+.drawing .dots {
+  position:absolute; top:50.55%; left:45.67%; translate:-50% -50%; width:22%; height:12%;
+  border:3px solid var(--red); border-radius:50%; box-shadow:0 0 0 2px white; background:#ffcc001c;
+}
+.dots span { position:absolute; top:125%; left:50%; translate:-50%; white-space:nowrap; font-size:14px; color:var(--ink); padding:3px 14px; background:var(--sun); box-shadow:2px 3px var(--ink); rotate:-4deg }
+.drawing .original-plan { font-size:14px; text-decoration:underline; text-underline-offset:4px; margin:auto; padding:10px 16px }
+.places { justify-content:center; margin-top:.5em }
+.room-label { margin-top:16px; color:var(--sun); font-size:15px }
+@media (prefers-reduced-motion:no-preference) {
+  .legend>div { animation:fly-label .3s ease-out }
+  .dots span { animation:tap-beat .65s ease-in-out infinite alternate }
+  @keyframes fly-label { from { translate:0 10px; opacity:.5 } }
+  @keyframes tap-beat { to { translate:-50% 6px } }
+}
+@media(max-width:900px) {
+  .hall-scene { height:max(680px,100svh); grid-template-columns:100%; grid-template-rows:1fr auto }
+  .scroll-print { inset:0 0 240px; clip-path:none }
+  .scroll-print button { inset:0; width:100% }
+  .scroll-print img { transform-origin:calc(38% + var(--travel)*30%) calc(93% - var(--travel)*85%); transform:scale(1.16) }
+  .scroll-print button span { bottom:15%; line-height:42px; width:42px; font-size:23px }
+  .scroll-print figcaption { font-size:10px; bottom:9%; right:2%; line-height:1.5 }
+  .hall-title { align-self:start; margin:26px 0 0 4% }
+  .hall-title span { font-size:clamp(12px,3.2vw,16px); margin:0 0 .4em }
+  .hall-title h2 { font-size:clamp(30px,8vw,60px); line-height:1.12 }
+  .hall-guide {
+    margin:0; padding:20px 6% 42px; width:100%; max-width:none; background:inherit; min-height:252px;
+    border-top:5px solid var(--sun);
+  }
+  .hall-guide>* { max-width:560px; margin-inline:auto }
+  .levels { margin-top:-47px; justify-content:center }
+  .levels button { background:var(--ink); min-width:24%; box-shadow:2px 3px #061b4b }
+  .legend { margin-block:17px 9px; min-height:116px }
+  .legend h3 { font-size:clamp(18px,5.1vw,24px) }
+  .legend p { max-width:none; margin-top:.55em; font-size:14px; line-height:1.72 }
+  .hall-guide a { font-size:14px; margin-inline:auto }
+  .places button { padding:6px .86em }
+  .grandstand { margin-top:42px }
+  .audience { aspect-ratio:2.12 }
+  .count-key { font-size:13px }
+  .goal { padding-bottom:25px }
+  .notice { padding-top:35px }
+}
+@media(max-width:370px) {
+  .places { gap:6px }
+  .places button { padding:5px .65em }
+  .hall-guide { padding-bottom:35px }
+}
+@media (prefers-reduced-motion:reduce) {
+  .scroll-print img { transition:none }
+}
+.scroll-print .enlarge:after,.original-plan:after { content:none }
+.hall-guide a svg { transform:none }
+.mast { transition:opacity .24s }
+body:has(.stage.interior-view) .mast { opacity:0; pointer-events:none }
+.drawing .sheet:has(.room:not([hidden])) { background:#102b61 url("assets/grain.png"); background-blend-mode:soft-light }
+.sheet:has(.room:not([hidden])) img { visibility:hidden }
+@media (min-width:901px) {
+  .legend { min-height:8.6em }
+  .scroll-print img { object-position:50% calc(85% - var(--travel)*83%) }
+  .mast nav { gap:1.5vw }
+}
+@media (prefers-reduced-motion:no-preference) and (min-height:620px) {
+  .model.raised { padding-bottom:0; height:calc(var(--plate-height) + 46svh) }
+  .model.raised .drawing { position:sticky; top:min(4svh,calc(97svh - var(--plate-height))) }
+}
+@media(max-height:659px) {
+  .hall-scene { position:relative }
+}
+
+.lesson-actions .demo:hover { transform:none }
