@@ -627,14 +627,14 @@ const claps = dance.querySelectorAll('h2 b');
 const demo = dance.querySelector('.demo');
 // In the Jōgon-in lesson the three claps are about half as long as each arm movement.
 const steps = [
-  [0, 1200, '右手を右にひらいて。'],
-  [1, 1200, '次は、左手を左にひらいて。'],
-  [2, 600, '胸の前で、トン！'],
-  [2, 600, 'もう一度、トン！'],
-  [2, 600, '3回目、トン！', 1000],
-  [3, 1200, '右手を胸の前に出して。'],
-  [4, 1200, '右手に左手を重ねて。'],
-  [5, 1500, '左手をいったん引いて、もう一度前へ！', 2000]
+  [0, 1100, '右手を右にひらいて。'],
+  [1, 1100, '次は、左手を左にひらいて。'],
+  [2, 550, '胸の前で、トン！'],
+  [2, 550, 'もう一度、トン！'],
+  [2, 550, '3回目、トン！', 1000],
+  [3, 1100, '右手を胸の前に出して。'],
+  [4, 1100, '右手に左手を重ねて。'],
+  [5, 1375, '左手をいったん引いて、もう一度前へ！', 2000]
 ];
 // Mirrored practice view. The right fist stays still while the left hand circles back.
 const leftDemo = document.querySelector('#left-demo');

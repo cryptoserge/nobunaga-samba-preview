@@ -858,8 +858,8 @@ footer .edge { width: 100%; left: 0; transform: none }
 .show-lyrics[aria-expanded=true]:after { content:"−" }
 .song-actions button:hover { color:var(--blue) }
 .song-sheet { position:relative; height:clamp(235px,22cqw,275px); display:grid; align-items:center }
-.hook { rotate:-3deg; font:400 3.45cqw/1.32 var(--poster); letter-spacing:-.065em }
-.hook p:nth-child(even) { background:var(--paper); width:fit-content; margin:.4em auto; padding:.2em .55em; font-size:62%; letter-spacing:-.04em }
+.hook { rotate:-3deg; font:400 3.45cqw/1.32 var(--poster); letter-spacing:.035em; word-spacing:.18em }
+.hook p:nth-child(even) { background:var(--paper); width:fit-content; margin:.4em auto; padding:.2em .55em; font-size:62%; letter-spacing:.045em }
 .hook span { color:var(--blue) }
 .hook p.active { color:var(--red) }
 #lyrics {
