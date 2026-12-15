@@ -143,5 +143,3 @@ body:has(.stage.interior-view) .mast { opacity:0; pointer-events:none }
 @media(max-height:659px) {
   .hall-scene { position:relative }
 }
-
-.lesson-actions .demo:hover { transform:none }

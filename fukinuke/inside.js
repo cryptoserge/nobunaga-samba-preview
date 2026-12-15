@@ -210,22 +210,7 @@ function interior(canvas,camera,t,spread) {
     deck('#eb9a36',-4.5,4.5,-1.2,-.78,12);
     rail(-4.5,4.5,12,-.78);
   }
-  for(let i=0;i<50;i++){
-    const x=(i*113.79)%w,y=((t*(46+i%4*23)+i*317)%(h+40))-20;
-    g.save();g.translate(x,y);g.rotate(t*2+i);
-    g.fillStyle=i%2?'#fff3a0':foil;
-    g.fillRect(-w*.005,0,w*.01,h*.017*Math.cos(t*5+i));
-    if(i%4===0) {
-      const glint=(1+Math.sin(i+t*6))*.008*h;
-      g.fillStyle='#fffef1';g.beginPath();
-      for(let j=0;j<8;j++){
-        const r=j%2 ? glint*.19 : glint;
-        g.lineTo(r*Math.cos(j*Math.PI/4),r*Math.sin(j*Math.PI/4));
-      }
-      g.fill();
-    }
-    g.restore();
-  }
+  driftingPaper(g,w,h,t,50,Math.min(w,h)*.021,true);
 }
 const dive = stage.querySelector('.dive');
 const stageEye = [0,6.9,-2,1.35,9.2,1.31];
@@ -350,10 +335,7 @@ function paintCrowd(now) {
   rect(foil,middle-span,411,2*span,5);
   fanDance(g,middle,412,small?2.8:3.05,full?dt:.32,full?1:.3);
   if(full){
-    for(let i=0;i<94;i++) {
-      g.save();g.translate(i*137%w,(i*241+dt*155)%h);g.rotate(dt*3+i);
-      rect(i%2?foil:ivory,0,0,8,17);g.restore();
-    }
+    driftingPaper(g,w,h,dt,94,17,true);
     if(motion.matches&&dt<8)crowdFrame=requestAnimationFrame(paintCrowd);
   }
 }

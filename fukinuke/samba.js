@@ -64,54 +64,110 @@ const logo = stage.querySelector('.samba-logo');
 const beatMs = 400;
 
 const scatter = stage.querySelector('.confetti');
-const colors = ['var(--red)', 'white', 'var(--blue)', '#e49308', 'var(--blue)', 'var(--red)', '#fff8a8'];
-// Each resting position has a portrait counterpart to leave the lettering clear.
-const positions = [
-  [2,29, 3,39], [8,81, 7,77], [31,12, 31,9], [40,49, 34,46],
-  [45,11, 8,16], [69,13, 70,39], [98,30, 96,41], [96,13, 91,13],
-  [78,40, 6,47], [43,77, 87,64], [2,66, 4,57], [24,86, 93,77],
-  [13,15, 18,42], [59,44, 52,41], [84,17, 96,38], [25,56, 79,16],
-  [7,53, 13,64], [55,20, 28,62], [91,67, 90,46], [22,54, 45,16],
-  [5,91, 2,24], [33,71, 94,61], [62,16, 76,9], [18,88, 94,71],
-  [34,87, 29,40], [74,31, 3,68], [97,59, 79,57], [3,18, 64,8],
-  [6,38, 11,33], [17,89, 94,52], [35,64, 17,51], [49,19, 88,32],
-  [72,10, 49,10], [91,39, 39,42], [86,66, 83,48], [64,24, 9,56]
+const paperCanvas = document.createElement('canvas');
+const paperInk = paperCanvas.getContext('2d');
+scatter.append(paperCanvas);
+const metal = [
+  ['#c1250c','#ff5c35'], ['#bd6004','#ffde63'], ['#08299a','#3787ff'],
+  ['#bc7308','#fff39d'], ['#adbfdc','#ffffff']
 ];
-positions.forEach(([x, y, portraitX, portraitY], i) => {
-  const paper = document.createElement('i');
-  paper.style.cssText = `--x:${x}%;--y:${y}%;--px:${portraitX}%;--py:${portraitY}%;
-    --fill:${colors[i % colors.length]};--angle:${i * 71 + 23}deg;--drift:${i % 2 ? -120 : 145}px;
-    --speed:${3 + i % 6 * .43}s;--phase:${-i * .77}s`;
-  scatter.append(paper);
-});
 
-// Fire from both wings as the performers arrive, then let the last pieces fall.
-function tossPaper(duration) {
-  scatter.querySelectorAll('b').forEach(piece => piece.remove());
-  for (let i = 0; i < 76; i++) {
-    const piece = document.createElement('b');
-    const side = i % 2 ? 1 : -1;
-    const opening = i < 16;
-    const span = opening ? 6 + i * 7 % 20 : 8 + i * 29 % 62;
-    const rise = opening ? 22 + i * 7 % 28 : 25 + i * 43 % 50;
-    const delay = duration - (opening ? 1890 : 846) + i % 7 * 55;
-    const speed = 1830 + i % 9 * 125;
-    piece.style.cssText = `--fill:${colors[i % colors.length]};--phase:${delay}ms;--speed:${speed}ms`;
-    if (opening) piece.style.top = '61%';
-    piece.style.left = side > 0 ? '-2%' : '102%';
-    scatter.append(piece);
-    const flight = piece.animate(Array.from({ length: 17 }, (_, step) => {
-      const t = step / 16;
-      const x = side * (span * (1 - (1 - t) ** 3) + 3 * Math.sin(10 * t + i) * t);
-      const y = rise * (2.5 * t - 1) ** 2 - rise;
-      return {
-        transform: `translate(${x}cqw,${y}cqh) rotate(${side * (i * 37 + t * 680)}deg) rotateX(${t * 950}deg)`,
-        opacity: Math.min(1, 6 * (1 - t))
-      };
-    }), { delay, duration: speed });
-    flight.onfinish = () => piece.remove();
+// The fold, its thin edge and the reflection all turn with the same sheet.
+function drawPaper(g, i, x, y, length, t, spin, gilded) {
+  const phase = i * 2.4;
+  const roll = phase + t * (3.1 + i % 7 * .39) + .52 * Math.sin(t*3 + phase);
+  const face = Math.cos(roll);
+  const light = Math.sin(roll - .49);
+  const [shade, color] = metal[gilded ? (i%3 ? 1 : 3) : i%metal.length];
+  g.save();
+  g.translate(x,y);
+  g.rotate(spin + .68*Math.sin(phase + 2.1*t) + .16*Math.sin(roll));
+  const width = length * (.36 + i%4*.065);
+  const height = length * Math.max(.075, Math.abs(face));
+  const curl = .18 * length * Math.sin(roll);
+  g.transform(1,.22*Math.sin(roll),0,1,0,-height/2);
+  g.beginPath();
+  g.moveTo(-width/2,0);
+  g.lineTo(width/2,0);
+  g.quadraticCurveTo(width/2+curl,height*.55,width/2,height);
+  g.lineTo(-width/2,height);
+  g.quadraticCurveTo(-width/2+curl,height*.55,-width/2,0);
+  const band = g.createLinearGradient(0,0,width*.32,height);
+  band.addColorStop(0,face>0 ? color : shade);
+  band.addColorStop(.55,face>0 ? shade : color);
+  band.addColorStop(1,color);
+  g.fillStyle=band;
+  g.fill();
+  // Sweep a fine highlight over the foil, clipped to the paper outline.
+  if (Math.abs(light)<.58) {
+    g.clip();
+    g.globalAlpha *= 1-(light/.58)**2;
+    const mid = (.5+light*1.45)*height;
+    const sheen=g.createLinearGradient(0,mid-height*.56,width*.34,mid+height*.56);
+    sheen.addColorStop(0,'#fff0');
+    sheen.addColorStop(.36,'#fff7c9c4');
+    sheen.addColorStop(.51,'#fff');
+    sheen.addColorStop(.68,'#fffcebbe');
+    sheen.addColorStop(1,'#fff0');
+    g.fillStyle=sheen;
+    g.fillRect(-width,0,width*2,height);
+    g.globalAlpha *= .65;
+    g.fillStyle='#fffce1';
+    g.fillRect(-width,0,width*2,height);
+  }
+  g.restore();
+}
+
+function driftingPaper(g,w,h,t,count,size,gilded) {
+  for (let i=0;i<count;i++) {
+    const phase=i*2.4, drift=t*(1.35+i%6*.23)+phase;
+    const length=size*(.65+(i*17%13)/16);
+    const x=w*((i*.75487767+.07)%1) + size*(2.1*Math.sin(drift)+.76*Math.cos(phase+t*3));
+    const y=((i*.56984029*h+t*size*(3.3+i%7*.46))%(h+size*4))-size*2+size*.55*Math.sin(2*drift);
+    drawPaper(g,i,x,y,length,t,phase+.23*t*(i%2?1:-1),gilded);
   }
 }
+
+let paperFrame, paperVisible=false, launchTime=null;
+function tossPaper(duration) {
+  launchTime = performance.now() + duration - 1890;
+}
+function paintPaper(now) {
+  cancelAnimationFrame(paperFrame);
+  if (!paperVisible) return;
+  const w=scatter.clientWidth, h=scatter.clientHeight;
+  const scale=Math.min(devicePixelRatio,2,1800/w);
+  const size=Math.min(24,Math.max(13,w*.015));
+  if (paperCanvas.width!==Math.round(w*scale)||paperCanvas.height!==Math.round(h*scale)) {
+    paperCanvas.width=Math.round(w*scale);
+    paperCanvas.height=Math.round(h*scale);
+  }
+  const t=motion.matches ? now/1000 : 0;
+  paperInk.setTransform(scale,0,0,scale,0,0);
+  paperInk.clearRect(0,0,w,h);
+  driftingPaper(paperInk,w,h,t,w<701?48:72,size,false);
+  if (launchTime!==null && now>=launchTime) {
+    for (let i=0;i<76;i++) {
+      const side=i%2?1:-1, first=i<16;
+      const age=(now-launchTime-(first?0:1044)-i%7*55)/1000;
+      if (age<0 || age>4) continue;
+      const reach=first ? .08+i*7%20/100 : .13+i*29%62/100;
+      const rise=first ? .22+i*7%27/100 : .28+i*43%45/100;
+      const x=w*((side>0?-.02:1.02)+side*reach*(1-Math.exp(-2.35*age)))+size*2*Math.sin(i+age*3.7);
+      const y=h*((first?.61:.78)-rise*(1-Math.exp(-4.9*age))+.23*age*age/(age+.65));
+      paperInk.globalAlpha=Math.min(1,(4-age)*1.8);
+      drawPaper(paperInk,i,x,y,size*(.8+i%7*.12),age*1.3,side*(i+2.7*age),false);
+    }
+    paperInk.globalAlpha=1;
+    if (now-launchTime>5400) launchTime=null;
+  }
+  if (motion.matches) paperFrame=requestAnimationFrame(paintPaper);
+}
+new IntersectionObserver(([entry])=>{
+  paperVisible=entry.isIntersecting;
+  paintPaper(performance.now());
+},{root:reader}).observe(scatter);
+new ResizeObserver(()=>paintPaper(performance.now())).observe(scatter);
 
 function playTitle() {
   for (const animation of logo.getAnimations({ subtree: true })) animation.cancel();
@@ -501,7 +557,8 @@ function animateCastle(event) {
   render();
 }
 
-function endOpening() {
+function endOpening(event) {
+  if (event?.type !== 'animationend') launchTime=null;
   cancelAnimationFrame(castleFrame);
   stage.classList.remove('opening','interior-view');
   stage.querySelector('.dive').style.opacity = '0';
@@ -533,8 +590,8 @@ if (!location.hash || location.hash === '#top') {
 }
 motion.addEventListener('change', () => {
   logo.disabled = !motion.matches;
-  scatter.querySelectorAll('b').forEach(piece => piece.remove());
   endOpening();
+  paintPaper(performance.now());
   for (const animation of logo.getAnimations({ subtree: true })) animation.cancel();
 });
 
@@ -547,7 +604,17 @@ const poses = [...dance.querySelectorAll('.poses button')];
 const beats = [...dance.querySelectorAll('.rhythm i')];
 const claps = dance.querySelectorAll('h2 b');
 const demo = dance.querySelector('.demo');
-const instructions = ['自分の右手を、前へ。', '今度は左手を、前へ。', '胸の前で、トン！', 'もう一度、トン！', '最後に、トン！'];
+// In the Jōgon-in lesson the three claps are about half as long as each arm movement.
+const steps = [
+  [0, 1000, '右手を右にひらいて。'],
+  [1, 1050, '次は、左手を左にひらいて。'],
+  [2, 530, '胸の前で、トン！'],
+  [2, 500, 'もう一度、トン！'],
+  [2, 500, '3回目、トン！'],
+  [3, 1030, '右手を胸の前に出して。'],
+  [4, 1100, '右手に左手を重ねて。'],
+  [5, 1250, '左手をいったん引いて、もう一度前へ！']
+];
 let currentBeat = -1;
 let lastScrollBeat = -1;
 let lessonTimer;
@@ -555,11 +622,11 @@ let practicing = false;
 function showBeat(index) {
   if (index === currentBeat) return;
   currentBeat = index;
-  const pose = Math.min(index, 2);
+  const [pose, , instruction] = steps[index];
   poses.forEach((button, n) => button.setAttribute('aria-pressed', String(n === pose)));
   claps.forEach((word, n) => word.classList.toggle('sounding', n + 2 === index));
   beats.forEach((dot, n) => dot.classList.toggle('beat', n === index));
-  dance.querySelector('.step-copy').textContent = instructions[index];
+  dance.querySelector('.step-copy').textContent = instruction;
   if (motion.matches) {
     if (pose === 2) {
       poses[pose].classList.remove('clap');
@@ -574,27 +641,28 @@ function showBeat(index) {
   }
 }
 function stopLesson() {
-  clearInterval(lessonTimer);
+  clearTimeout(lessonTimer);
   practicing = false;
   demo.setAttribute('aria-pressed', 'false');
   demo.querySelector('span').textContent = '動きを見る';
 }
 poses.forEach((button, index) => button.addEventListener('click', () => {
   stopLesson();
-  showBeat(index === 2 && currentBeat >= 2 ? (currentBeat - 1) % 3 + 2 : index);
+  const repeatClap = index === 2 && steps[currentBeat]?.[0] === 2;
+  showBeat(repeatClap ? (currentBeat - 1) % 3 + 2 : steps.findIndex(([pose]) => pose === index));
 }));
 demo.addEventListener('click', () => {
   if (practicing) return stopLesson();
   practicing = true;
   demo.setAttribute('aria-pressed', 'true');
   demo.querySelector('span').textContent = '止める';
-  showBeat(0);
-  let tick = 0;
-  lessonTimer = setInterval(() => {
-    tick++;
-    if (tick === 10) return stopLesson();
-    showBeat(tick % 5);
-  }, 650);
+  function playStep(tick) {
+    if (tick === steps.length * 2) return stopLesson();
+    const index = tick % steps.length;
+    showBeat(index);
+    lessonTimer = setTimeout(() => playStep(tick+1),steps[index][1]);
+  }
+  playStep(0);
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) stopLesson();
@@ -716,7 +784,7 @@ function draw() {
   const progress = dance.classList.contains('can-pin')
     ? clamp((height * .12 - danceRect.top) / (height * .58))
     : clamp((height * .8 - poseRect.top) / (height * .64));
-  const beat = moving ? Math.min(4, Math.floor(progress * 5)) : 0;
+  const beat = moving ? Math.min(steps.length - 1, Math.floor(progress * steps.length)) : 0;
   if (beat !== lastScrollBeat && !practicing) showBeat(beat);
   lastScrollBeat = beat;
 }

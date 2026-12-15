@@ -176,65 +176,9 @@ main { overflow: clip }
   position:absolute; inset:0; pointer-events:none; overflow:hidden;
   mask-image:radial-gradient(ellipse 23% 8% at 17% 65%, transparent 65%, black);
 }
-.confetti > * {
-  position:absolute; width:clamp(6px,.8vw,15px); height:clamp(11px,1.55vw,24px);
-  background: linear-gradient(140deg, #fff8, transparent 38%, #3f122926 55%, transparent 70%, #fff9),var(--fill);
-  box-shadow: .5px 1px #933c1140;
-}
-.confetti i {
-  left:var(--x); top:var(--y);
-  transform:translateY(calc(var(--exit) * var(--drift))) rotate(calc(var(--angle) + var(--exit) * 188deg));
-  animation:flutter var(--speed) var(--phase) ease-in-out infinite alternate;
-}
-.confetti b { top:78% }
-.confetti :nth-child(4n) { scale:.68 }
-.confetti :nth-child(5n) { width:clamp(5px,.56vw,10px); height:clamp(15px,2vw,32px) }
-.confetti :nth-child(7n) { scale:.52; aspect-ratio:1; height:auto }
-/* Light catches the fold, then a few edges flare as they turn. */
-.confetti :nth-child(7n+4), .confetti :nth-child(7n) {
-  background:linear-gradient(150deg,#ac5506,#ffbe18 29%,#fff 46%,#ffe569 59%,#cd6904 81%,#fff0a8);
-}
-.confetti i::before {
-  content:""; position:absolute; inset:0; background:linear-gradient(140deg, transparent 12%, white 46%, #fff6 65%, transparent 90%);
-  animation:foil var(--speed) var(--phase) linear infinite;
-}
-.confetti :is(i:nth-child(2n),b:nth-child(3n))::after {
-  content:""; position:absolute; left:50%; top:12%; width:clamp(30px,3.3vw,58px); aspect-ratio:1;
-  translate:-50% -50%; opacity:0; background:white;
-  clip-path:polygon(50% 0,54% 32%,60% 41%,70% 46%,100% 50%,70% 54%,60% 59%,54% 68%,50% 100%,46% 68%,40% 59%,30% 54%,0 50%,30% 46%,40% 41%,46% 32%);
-  animation:glint var(--speed) var(--phase) ease-in-out infinite;
-}
-.confetti b:nth-child(3n)::after { animation-iteration-count:1 }
-.confetti i:nth-child(3n+1) {
-  width:clamp(28px,3.7vw,72px); height:auto; aspect-ratio:1;
-  background:radial-gradient(closest-side,#fff 3%,#fff8afab 35%,transparent); box-shadow:none;
-  animation:glint var(--speed) var(--phase) ease-in-out infinite;
-}
-.confetti i:nth-child(3n+1)::before {
-  background:white; animation:none;
-  clip-path:polygon(50% 0,56% 35%,65% 44%,100% 50%,65% 56%,56% 65%,50% 100%,44% 65%,35% 56%,0 50%,35% 44%,44% 35%);
-}
-.confetti i:nth-child(3n+1)::after {
-  content:""; position:absolute; left:82%; top:9%; width:19%; aspect-ratio:1; background:white;
-  clip-path:none; opacity:1; rotate:45deg; animation:none;
-}
-@keyframes foil {
-  0%,27%,52%,100% { opacity:0 }
-  36% { opacity:1 }
-}
-@keyframes glint {
-  0%,12%,67%,100% { opacity:0; transform:scale(.12) rotate(-32deg) }
-  36% { opacity:1; transform:scale(1.12) rotate(0deg) }
-  45% { opacity:.9; transform:scale(.65) rotate(17deg) }
-}
-@keyframes flutter {
-  from { translate:-.5cqw -1.6cqh; rotate:-27deg }
-  49% { transform:translateY(calc(var(--exit) * var(--drift))) rotate(var(--angle)) rotateX(76deg) }
-  to { translate:.6cqw 1.6cqh; rotate:36deg }
-}
+.confetti canvas { display:block; width:100%; height:100% }
 @media (max-width:700px) {
   .confetti { mask-image:radial-gradient(ellipse 32% 5% at 50% 12%, transparent 64%, black) }
-  .confetti i { left:var(--px); top:var(--py) }
 }
 /* The east elevation rises from the plan, then recedes behind the performers. */
 .azuchi {
@@ -496,7 +440,7 @@ main { overflow: clip }
   .can-pin .practice { position: sticky; top: var(--pin-top) }
 }
 .poses button { mix-blend-mode: multiply }
-.poses button:last-child:after {
+.poses button:nth-child(3):after {
   content: ""; position: absolute; left: 64%; top: 4%; width: 25%; height: 27%;
   opacity: 0; background: var(--red);
   clip-path: polygon(0 40%,10% 0,21% 4%,8% 41%,0 40%,31% 50%,68% 13%,80% 28%,39% 58%,31% 50%,43% 77%,100% 67%,100% 85%,44% 85%,43% 77%,31% 50%);
@@ -507,31 +451,40 @@ main { overflow: clip }
   35% { transform: translate(0, 0) scale(1.1); opacity: 1 }
   100% { transform: translate(4px, -8px); opacity: 0 }
 }
-.poses { display: flex; justify-content: space-around; max-width: 870px; margin: auto }
-.poses button { width: 30%; position: relative; display: grid; justify-items: center; align-content: start }
+.poses { display:grid; grid-template-columns:repeat(6,1fr); gap:1.5%; margin:auto }
+.poses button { width: 100%; min-width:0; position: relative; display: grid; justify-items: center; align-content: start }
 .poses button:before {
   content: ""; position: absolute; inset: 13% 3% 15%;
   background-color: #fff4d2; border-radius: 45% 54% 43% 57% / 63% 56% 44% 37%;
   transform: rotate(-12deg) scale(.92); transition: transform .3s, background-color .3s;
 }
 .poses button:nth-child(2):before { rotate: 26deg }
+.poses button:last-child[aria-pressed=true]:after { content:""; position:absolute; left:67%; top:31%; width:19%; height:16%; background:var(--red); clip-path:polygon(0 40%,76% 0,90% 20%,0 48%,0 60%,100% 53%,100% 78%,0 69%,0 77%,73% 82%,64% 100%,0 82%) }
 .poses button[aria-pressed=true]:before { background-color: #fff4c5; box-shadow: inset 0 0 0 5px var(--sun); background-image: radial-gradient(#ffde6e 1px,transparent 1.5px); background-size: 6px 6px;; transform: rotate(5deg) scale(1.04) }
-.poses button:not(:last-child):after {
-  content: ""; position: absolute; right: -10%; top: 43%; width: 14px; height: 14px;
+.poses button:not(:nth-child(3n)):after {
+  content: ""; position: absolute; right: -8%; top: 43%; width: 10px; height: 10px;
   border: solid var(--blue); border-width: 4px 4px 0 0; transform: rotate(45deg);
 }
-.poses i { width: 100%; aspect-ratio: 1; display: block; background: url("assets/jogonin-dance.webp") left center / 300% 100% no-repeat; mix-blend-mode: multiply }
-.poses button:nth-child(2) i { background-position: center }
-.poses button:last-child i { background-position: right }
-.poses strong { font: 400 clamp(17px, 2.2vw, 32px)/1.25 var(--display); margin-top: .3em }
+/* The 1920×1080 lesson overlays place the figure at (1735,183), above its video caption. */
+.poses i { width:100%; aspect-ratio:1; display:block; position:relative; background:97.85% 5.25% / 685.714% 385.714% no-repeat }
+.poses button:nth-child(1) i { background-image:url("assets/lesson-right.webp") }
+.poses button:nth-child(2) i { background-image:url("assets/lesson-left.webp") }
+.poses button:nth-child(3) i { background-image:url("assets/lesson-clap1.webp") }
+.poses button:nth-child(4) i { background-image:url("assets/lesson-front.webp") }
+.poses button:nth-child(5) i { background-image:url("assets/lesson-over.webp") }
+.poses button:nth-child(6) i { background-image:url("assets/lesson-twice.webp") }
+.poses strong { font:800 clamp(14px,1.65vw,23px)/1.3 "Hiragino Sans","Yu Gothic",sans-serif; margin-top:.4em; white-space:nowrap; position:relative }
 .poses [aria-pressed=true] strong { color: white; background: var(--blue); rotate: -4deg; box-shadow: .12em .15em var(--ink) }
-.poses strong { padding: .14em .48em .27em }
+.poses strong { padding:.16em .32em .22em }
 .rhythm { display: flex; align-items: center; justify-content: center; margin: 30px 0 13px }
 .rhythm i { color: var(--blue); font: 17px/35px var(--display); width: 38px; height: 38px; border: 2px solid; border-radius: 50%; background: white; transition: .17s }
-.rhythm i+i { margin-left: clamp(12px,2.6vw,42px) }
+.rhythm i+i { margin-left:clamp(4px,1.2vw,18px) }
+.rhythm i:nth-child(n+3):nth-child(-n+5) { font-size:13px; letter-spacing:-.06em }
+.rhythm i:nth-child(6) { margin-left:clamp(10px,3vw,40px) }
 .rhythm .beat { color: var(--ink); background: var(--sun); transform: scale(1.17) rotate(8deg); box-shadow: 2px 3px }
 .step-copy { font-size: clamp(18px,1.7vw,28px); color: var(--blue); font-weight: 900 }
 .lesson-actions { justify-content: center; margin-top: 15px; gap: 28px }
+.lesson-actions .demo:hover { transform:none }
 .demo[aria-pressed=true] { background: var(--ink) }
 .demo[aria-pressed=true] svg { display: none }
 .follow { font-size: 14px; margin-top: 19px }
@@ -704,11 +657,23 @@ footer .edge { width: 100%; left: 0; transform: none }
   .dance { padding-block: 70px 82px }
   .dance h2 { font-size: min(9vw,55px); line-height: 1.4; margin-bottom: 25px }
   .dance h2 span { display: block; width: fit-content; margin: auto }
-  .poses { margin-inline: -12px }
-  .poses button:not(:last-child):after { width: 8px; height: 8px; border-width: 3px 3px 0 0; right: -7% }
-  .poses strong { font-size: clamp(14px, 4vw, 22px) }
-  .rhythm { margin-top: 24px }
-  .step-copy { font-size: 16px }
+  .poses { grid-template-columns:repeat(3,1fr); gap:19px 2%; max-width:488px; margin-inline:auto }
+  .poses button:not(:nth-child(3n)):after { width: 8px; height: 8px; border-width: 3px 3px 0 0; right: -5% }
+  .poses strong { font-size:clamp(12px,3.66vw,19px) }
+  .rhythm { margin-top:21px }
+  .rhythm i { font-size:14px; width:min(9vw,38px); height:min(9vw,38px); line-height:calc(min(9vw,38px) - 4px) }
+  .rhythm i:nth-child(n+3):nth-child(-n+5) { font-size:clamp(10px,2.85vw,13px) }
+  .poses button:before { inset:9% 4% 18% }
+  .dance .practice { width:min(94%,530px) }
+  .dance .lesson-actions { margin-top:10px }
+  @media (max-height:740px) {
+    .poses { max-width: min(100%,46svh); gap:14px 2% }
+    .dance h2 { font-size:min(7vw,4svh); margin-bottom:18px }
+    .rhythm { margin-block:16px 8px }
+    .poses strong { font-size:12px }
+    .lesson-actions { gap:4px }
+  }
+  .step-copy { font-size:clamp(14px,4.1vw,18px); min-height:2em }
   .lesson-actions { flex-direction: column; gap: 10px }
   .follow { margin-top: 14px; font-size: 13px; text-wrap: balance }
   .print { padding: 8px 8px 0 }
