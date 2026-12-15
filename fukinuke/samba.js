@@ -615,6 +615,62 @@ const steps = [
   [4, 1100, '右手に左手を重ねて。'],
   [5, 1250, '左手をいったん引いて、もう一度前へ！']
 ];
+// Mirrored practice view. The right fist stays still while the left hand circles back.
+const leftDemo = document.querySelector('#left-demo');
+const replay = leftDemo.querySelector('.replay');
+const cue = leftDemo.querySelector('.cue');
+function makeArm(root) {
+  root.classList.add('gesture');
+  root.append(document.querySelector('#left-arm').content.cloneNode(true));
+  const shoulder = root.querySelector('.shoulder');
+  const sleeve = root.querySelector('.sleeve');
+  const arm = root.querySelector('.forearm');
+  const palm = root.querySelector('.palm');
+  return (pull, arc = 0) => {
+    const x = 254 - 80 * pull;
+    const y = 235 + 31 * pull + 22 * arc;
+    const elbow = 219 - 68 * pull;
+    const top = 241 + 12 * pull;
+    shoulder.setAttribute('d', `M251 232Q238 229 ${elbow} ${top - 6}L${elbow + 9} ${top + 58}Q237 292 238 272`);
+    sleeve.setAttribute('transform', `translate(${elbow - 219} ${top - 241}) rotate(${-15 * pull} 219 241)`);
+    arm.setAttribute('d', `M${elbow} ${top} Q${elbow - 6} ${top + 12} ${elbow - 3} ${top + 30} L${x - 6} ${y + 10} L${x - 3} ${y - 12}Z`);
+    palm.setAttribute('transform', `translate(${x} ${y}) rotate(${6 * pull + 11 * arc}) scale(${1 - .22 * pull})`);
+  };
+}
+makeArm(poses[4].querySelector('i'))(0);
+const smallArm = makeArm(poses[5].querySelector('i'));
+const largeArm = makeArm(leftDemo.querySelector('.gesture'));
+smallArm(1);
+let armFrame;
+function playArm(drawArm, duration) {
+  cancelAnimationFrame(armFrame);
+  const start = performance.now();
+  function tick(now) {
+    const t = (now - start) / duration;
+    const phase = Math.min(1, Math.max(0, t < .5 ? (t - .12) / .32 : (.87 - t) / .3));
+    drawArm((1 - Math.cos(Math.PI * phase)) / 2, Math.sin(Math.PI * phase) * (t < .5 ? -.4 : 1));
+    if (drawArm === largeArm) {
+      const label = t < .12 ? '左手を重ねて' : t < .57 ? '左手を引いて…' : 'もう一度、前へ！';
+      if (cue.textContent !== label) cue.textContent = label;
+    }
+    if (t < .9) armFrame = requestAnimationFrame(tick);
+  }
+  tick(start);
+}
+let pulled;
+function practiceLeft() {
+  if (motion.matches) {
+    replay.textContent = 'もう一度見る';
+    playArm(largeArm, 3000);
+  } else {
+    largeArm(Number(pulled));
+    cue.textContent = pulled ? '左手を引いて…' : '右手に左手を重ねる';
+    replay.textContent = pulled ? 'もう一度、前へ！' : '左手を引く';
+    pulled = !pulled;
+  }
+}
+replay.addEventListener('click', practiceLeft);
+leftDemo.addEventListener('close', () => cancelAnimationFrame(armFrame));
 let currentBeat = -1;
 let lastScrollBeat = -1;
 let lessonTimer;
@@ -627,6 +683,12 @@ function showBeat(index) {
   claps.forEach((word, n) => word.classList.toggle('sounding', n + 2 === index));
   beats.forEach((dot, n) => dot.classList.toggle('beat', n === index));
   dance.querySelector('.step-copy').textContent = instruction;
+  cancelAnimationFrame(armFrame);
+  if (pose === 5) {
+    if (motion.matches && !leftDemo.open) playArm(smallArm, steps[index][1]);
+    return;
+  }
+  smallArm(1);
   if (motion.matches) {
     if (pose === 2) {
       poses[pose].classList.remove('clap');
@@ -642,12 +704,21 @@ function showBeat(index) {
 }
 function stopLesson() {
   clearTimeout(lessonTimer);
+  if (practicing) cancelAnimationFrame(armFrame);
   practicing = false;
   demo.setAttribute('aria-pressed', 'false');
   demo.querySelector('span').textContent = '動きを見る';
 }
 poses.forEach((button, index) => button.addEventListener('click', () => {
   stopLesson();
+  if (index === 5) {
+    leftDemo.showModal();
+    showBeat(steps.length - 1);
+    smallArm(1);
+    pulled = false;
+    practiceLeft();
+    return;
+  }
   const repeatClap = index === 2 && steps[currentBeat]?.[0] === 2;
   showBeat(repeatClap ? (currentBeat - 1) % 3 + 2 : steps.findIndex(([pose]) => pose === index));
 }));
@@ -785,7 +856,7 @@ function draw() {
     ? clamp((height * .12 - danceRect.top) / (height * .58))
     : clamp((height * .8 - poseRect.top) / (height * .64));
   const beat = moving ? Math.min(steps.length - 1, Math.floor(progress * steps.length)) : 0;
-  if (beat !== lastScrollBeat && !practicing) showBeat(beat);
+  if (beat !== lastScrollBeat && !practicing && !leftDemo.open) showBeat(beat);
   lastScrollBeat = beat;
 }
 function queueDraw() {

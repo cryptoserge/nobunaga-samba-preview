@@ -9,10 +9,10 @@
 <meta name="description" content="安土と近江を、歌って踊って。信長サンバの振り付け、出演予定と記録、1,000人踊りの参加人数をご紹介します。">
 <link rel="preload" as="image" href="assets/tenshu-sashizu.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/azuchi-floors.webp" fetchpriority="high">
-<link rel="stylesheet" href="samba.css?v=layout13">
-<script src="samba.js?v=layout13" defer></script>
-<link rel="stylesheet" href="inside.css?v=layout13">
-<script src="inside.js?v=layout13" defer></script>
+<link rel="stylesheet" href="samba.css?v=arm14">
+<script src="samba.js?v=arm14" defer></script>
+<link rel="stylesheet" href="inside.css?v=arm14">
+<script src="inside.js?v=arm14" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">本文へ</a>
@@ -486,7 +486,7 @@
           <button type="button" aria-pressed="false"><i></i><strong>手拍子3回</strong></button>
           <button type="button" aria-pressed="false"><i></i><strong>右手を前に</strong></button>
           <button type="button" aria-pressed="false"><i></i><strong>左手を重ねる</strong></button>
-          <button type="button" aria-pressed="false"><i></i><strong>もう一度、左</strong></button>
+          <button type="button" aria-pressed="false" aria-haspopup="dialog" aria-controls="left-demo" aria-label="もう一度、左。動きを大きく見る"><i></i><strong>もう一度、左</strong></button>
         </div>
         <div class="rhythm" aria-hidden="true"><i>右</i><i>左</i><i>トン</i><i>トン</i><i>トン</i><i>右</i><i>左</i><i>左</i></div>
         <p class="step-copy">右手を右にひらいて。</p>
@@ -494,7 +494,7 @@
           <button class="button demo" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#play"/></svg><span>動きを見る</span></button>
           <a class="line-link" target="_blank" rel="noopener" href="https://youtu.be/5s5-2dyCnS8?t=2599">伴先生と動画で練習する <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
-        <p class="follow">お手本は鏡と同じ向きです。絵を押すと、その動きを確認できます。</p>
+        <p class="follow">お手本は鏡と同じ向きです。「もう一度、左」を押すと、左手の動きを大きく見られます。</p>
       </div>
     </section>
     <section id="story" class="story wave">
@@ -654,6 +654,33 @@
 <details class="credits"><summary>制作・出演クレジット</summary><p>作詞・歌唱　ヒストリア・ノブロウ<br>作曲　第七代目　スゲ乃や<br>振付・出演　<a href="https://dancestudioban.com/" target="_blank" rel="noopener">DANCE STUDIO BAN ↗</a><br>企画　NPO法人安土城再建をめざす会</p></details>
 <a href="#top" class="encore" aria-label="信長サンバ トップに戻る"><svg viewBox="12 44 2040 650" fill="currentColor" stroke="currentColor" stroke-width="7" stroke-linejoin="round" aria-hidden="true"><use href="#title-art"/></svg></a>
 <div class="footer-line"><a href="https://yume-azuchijo.org/" target="_blank" rel="noopener">特定非営利活動法人 安土城再建をめざす会 ↗</a><a href="#top">上へ ↑</a></div></div></footer>
+  <template id="left-arm">
+    <svg viewBox="0 0 560 560" aria-hidden="true" fill="#222d59" stroke="#141426" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M249 233Q230 239 225 268L236 321L230 342Q211 375 206 414L225 423L242 349" stroke="none"/>
+      <path d="M237 317L231 342Q213 371 206 414L228 424" fill="none"/>
+      <path d="M210 401Q217 385 235 390M209 413Q214 400 226 400" stroke="white" fill="none"/>
+      <path class="shoulder"/>
+      <g class="sleeve">
+        <path d="M224 236C160 218 165 290 201 320Q228 340 236 298L238 271" fill="#205ca0"/>
+        <path d="M224 236Q202 250 215 306Q227 337 236 289L239 257Z" fill="#122748" stroke-width="3"/>
+        <path d="M211 237Q191 254 211 313M182 277Q195 267 204 282M186 290Q198 281 206 295M196 304Q204 298 210 307" fill="none" stroke="#fffaf2" stroke-width="7"/>
+      </g>
+      <path class="forearm" fill="#ffceaa"/>
+      <g class="palm" fill="#ffceaa">
+        <path d="M-4 -12Q16 -18 35 -10L53 -2Q62 3 56 8Q54 10 44 7L31 5Q23 8 18 12Q11 17 5 10L-4 11Z"/>
+        <path d="M22 -3Q36 -3 49 4M30 5L39 6" fill="none" stroke-width="2.6"/>
+        <path d="M-12 -14Q-19 -4 -14 13L-3 13Q-7 0 0 -13Z" fill="#f83c22" stroke-width="3.5"/>
+      </g>
+    </svg>
+  </template>
+  <dialog id="left-demo" aria-label="左手を引いて、もう一度前へ">
+    <form method="dialog"><button aria-label="閉じる">×</button></form>
+    <h3>もう一度、左！</h3>
+    <p>右手は胸の前。赤い目印が左手だよ。</p>
+    <div class="arm-stage"><div class="gesture"></div></div>
+    <p class="cue"></p>
+    <button type="button" class="button replay">もう一度見る</button>
+  </dialog>
   <dialog class="viewer" aria-label="拡大写真">
     <form method="dialog"><button aria-label="閉じる" type="submit">×</button></form>
     <img alt="">
