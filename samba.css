@@ -417,11 +417,6 @@ main { overflow: clip }
 .dance h2 span:last-child { color: var(--blue) }
 .dance h2 b { display: inline-block; font-weight: 400; transition: .16s transform }
 .dance h2 b.sounding { transform: rotate(-7deg) translateY(-12%) scale(1.13); color: var(--red) }
-@media (prefers-reduced-motion: no-preference) {
-  .dance.can-pin { scroll-margin-top: calc(var(--page-height) * .14) }
-  .dance.can-pin:after { content: ""; display: block; height: calc(var(--page-height) * .6) }
-  .can-pin .practice { position: sticky; top: var(--pin-top) }
-}
 .poses button { mix-blend-mode: multiply }
 .poses button:nth-child(3):after {
   content: ""; position: absolute; left: 64%; top: 4%; width: 25%; height: 27%;
@@ -492,9 +487,11 @@ main { overflow: clip }
 .rhythm .beat { color: var(--ink); background: var(--sun); transform: scale(1.17) rotate(8deg); box-shadow: 2px 3px }
 .step-copy { font-size: clamp(18px,1.7vw,28px); color: var(--blue); font-weight: 900 }
 .lesson-actions { justify-content: center; margin-top: 15px; gap: 28px }
+.lesson-actions .demo { min-width: 10.5em }
 .lesson-actions .demo:hover { transform:none }
 .demo[aria-pressed=true] { background: var(--ink) }
 .demo[aria-pressed=true] svg { display: none }
+.demo[aria-pressed=true]::before { content: ""; width: .28em; height: .85em; border-inline: .24em solid; box-sizing: content-box }
 .follow { font-size: 14px; margin-top: 19px }
 .journal { --surface: var(--blue); --accent: var(--sun); color: white; padding: var(--gap) 0; background: linear-gradient(166deg,transparent 0 32%,#093bab 32% 80%,transparent 80%), var(--blue) }
 .first-show { font-size: clamp(13px,1.38vw,24px); text-align: center; margin-top: 2.2em; color: var(--sun); font-weight: 800 }
@@ -729,8 +726,7 @@ footer .edge { width: 100%; left: 0; transform: none }
 .samba-lp .notice { --accent:var(--blue) }
 .samba-lp .samba-logo svg { fill:var(--ink); stroke:var(--ink) }
 .samba-lp .goal { --red:#d32e10 }
-.samba-lp:not(.original-fabric) :is(.raise-layer, .step-layer, .bandana-layer) { filter:url(#indigo-stage) drop-shadow(4px 7px 5px #541a0833) }
-.samba-lp:not(.original-fabric) .fan-layer { filter:url(#indigo) drop-shadow(4px 7px 5px #541a0833) }
+.samba-lp:not(.original-fabric) :is(.raise-layer, .step-layer, .bandana-layer, .fan-layer) { filter:url(#indigo-stage) drop-shadow(4px 7px 5px #541a0833) }
 
 @font-face { font-family: About; src: url("assets/dela-about.woff2") format("woff2"); font-display: swap }
 .about {

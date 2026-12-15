@@ -615,14 +615,14 @@ const claps = dance.querySelectorAll('h2 b');
 const demo = dance.querySelector('.demo');
 // In the Jōgon-in lesson the three claps are about half as long as each arm movement.
 const steps = [
-  [0, 1000, '右手を右にひらいて。'],
-  [1, 1050, '次は、左手を左にひらいて。'],
-  [2, 530, '胸の前で、トン！'],
-  [2, 500, 'もう一度、トン！'],
-  [2, 500, '3回目、トン！'],
-  [3, 1030, '右手を胸の前に出して。'],
-  [4, 1100, '右手に左手を重ねて。'],
-  [5, 1250, '左手をいったん引いて、もう一度前へ！']
+  [0, 1400, '右手を右にひらいて。'],
+  [1, 1400, '次は、左手を左にひらいて。'],
+  [2, 700, '胸の前で、トン！'],
+  [2, 700, 'もう一度、トン！'],
+  [2, 700, '3回目、トン！', 1000],
+  [3, 1400, '右手を胸の前に出して。'],
+  [4, 1400, '右手に左手を重ねて。'],
+  [5, 1800, '左手をいったん引いて、もう一度前へ！', 2000]
 ];
 // Mirrored practice view. The right fist stays still while the left hand circles back.
 const leftDemo = document.querySelector('#left-demo');
@@ -681,9 +681,10 @@ function practiceLeft() {
 replay.addEventListener('click', practiceLeft);
 leftDemo.addEventListener('close', () => cancelAnimationFrame(armFrame));
 let currentBeat = -1;
-let lastScrollBeat = -1;
 let lessonTimer;
 let practicing = false;
+let autoplay = motion.matches;
+let practiceVisible = false;
 function showBeat(index) {
   if (index === currentBeat) return;
   currentBeat = index;
@@ -711,7 +712,8 @@ function showBeat(index) {
     ], { duration: 360, easing: 'ease-out' });
   }
 }
-function stopLesson() {
+function stopLesson(manual = true) {
+  if (manual) autoplay = false;
   clearTimeout(lessonTimer);
   if (practicing) cancelAnimationFrame(armFrame);
   practicing = false;
@@ -731,21 +733,34 @@ poses.forEach((button, index) => button.addEventListener('click', () => {
   const repeatClap = index === 2 && steps[currentBeat]?.[0] === 2;
   showBeat(repeatClap ? (currentBeat - 1) % 3 + 2 : steps.findIndex(([pose]) => pose === index));
 }));
-demo.addEventListener('click', () => {
-  if (practicing) return stopLesson();
+function playLesson() {
+  if (practicing) return;
   practicing = true;
   demo.setAttribute('aria-pressed', 'true');
   demo.querySelector('span').textContent = '止める';
-  function playStep(tick) {
-    if (tick === steps.length * 2) return stopLesson();
-    const index = tick % steps.length;
+  function playStep(index) {
+    const [, duration, , rest = 0] = steps[index];
     showBeat(index);
-    lessonTimer = setTimeout(() => playStep(tick+1),steps[index][1]);
+    lessonTimer = setTimeout(() => playStep((index + 1) % steps.length), duration + rest);
   }
   playStep(0);
+}
+demo.addEventListener('click', () => {
+  if (practicing) return stopLesson();
+  autoplay = motion.matches;
+  playLesson();
 });
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) stopLesson();
+function syncLesson() {
+  if (!practiceVisible || document.hidden) stopLesson(false);
+  else if (autoplay) playLesson();
+}
+new IntersectionObserver(([entry]) => {
+  practiceVisible = entry.intersectionRatio >= .35;
+  syncLesson();
+}, { root: reader, threshold: .35 }).observe(practice);
+document.addEventListener('visibilitychange', syncLesson);
+motion.addEventListener('change', () => {
+  if (!motion.matches) stopLesson();
 });
 
 const photos = [...document.querySelectorAll('.film button')].map(button => {
@@ -833,7 +848,6 @@ viewer.addEventListener('click', event => {
 
 // Drive both the standalone page and the embedded preview from their own scroll position.
 const clamp = value => Math.max(0, Math.min(1, value));
-const poseStrip = dance.querySelector('.poses');
 let frame;
 let lastY = -1;
 let lastPosition = -1;
@@ -854,27 +868,15 @@ function sizePage() {
   pageHeight = reader ? reader.clientHeight : window.innerHeight;
   document.documentElement.style.setProperty('--page-height', pageHeight + 'px');
   dance.classList.toggle('compact', pageHeight <= 740);
-  sizePractice();
-}
-
-function sizePractice() {
-  const spare = pageHeight - practice.offsetHeight;
-  const canPin = motion.matches && spare >= 72;
-  dance.classList.toggle('can-pin', canPin);
-  dance.style.setProperty('--pin-top', Math.max(36, spare / 2) + 'px');
   lastY = -1;
   queueDraw();
 }
-new ResizeObserver(sizePractice).observe(practice);
-
 
 function draw() {
   frame = null;
   const height = pageHeight;
   const stageRect = hero.getBoundingClientRect();
-  const danceRect = dance.getBoundingClientRect();
   const filmRect = film.getBoundingClientRect();
-  const poseRect = poseStrip.getBoundingClientRect();
   const waveTops = waves.map(section => section.getBoundingClientRect().top);
   const moving = motion.matches;
   stage.style.setProperty('--exit', moving ? clamp(-stageRect.top / stageRect.height) : 0);
@@ -891,12 +893,6 @@ function draw() {
   waves.forEach((section, index) => {
     section.style.setProperty('--shift', moving ? clamp((height - waveTops[index]) / height) : 1);
   });
-  const progress = dance.classList.contains('can-pin')
-    ? clamp((height * .12 - danceRect.top) / (height * .58))
-    : clamp((height * .8 - poseRect.top) / (height * .64));
-  const beat = moving ? Math.min(steps.length - 1, Math.floor(progress * steps.length)) : 0;
-  if (beat !== lastScrollBeat && !practicing && !leftDemo.open) showBeat(beat);
-  lastScrollBeat = beat;
 }
 function queueDraw() {
   if (!frame) frame = requestAnimationFrame(draw);
@@ -904,7 +900,7 @@ function queueDraw() {
 (reader || window).addEventListener('scroll', queueDraw, { passive: true });
 window.addEventListener('resize', sizePage);
 window.addEventListener('load', queueDraw);
-motion.addEventListener('change', sizePractice);
+motion.addEventListener('change', queueDraw);
 sizePage();
 draw();
 
