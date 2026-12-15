@@ -177,7 +177,7 @@ main { overflow: clip }
   position:absolute; inset:0; pointer-events:none; overflow:hidden;
   mask-image:radial-gradient(ellipse 23% 8% at 17% 65%, transparent 65%, black);
 }
-.confetti canvas { display:block; width:100%; height:100% }
+.confetti canvas { display:block; width:100%; height:100%; mask-image:linear-gradient(transparent 12px,#0003 47px,black 76px) }
 @media (max-width:700px) {
   .confetti { mask-image:radial-gradient(ellipse 32% 5% at 50% 12%, transparent 64%, black) }
 }
@@ -396,6 +396,7 @@ main { overflow: clip }
   .step-layer { width: min(55%, 308px); left: 50%; margin-left: min(1%, 6px); bottom: 0 }
   .burst { top: 44%; left: 60%; font-size: 8vw }
   @container (max-aspect-ratio: 10/19) {
+    .confetti { mask-image:radial-gradient(ellipse 36% 4% at 50% 36.5%,transparent 74%,black) }
     .hero h1 { top: 23% }
     .hero-copy p { top: 35%; font-size: 4.35vw }
     .azuchi { left: 77%; top: 41% }
@@ -563,8 +564,8 @@ summary:after {
 }
 details[open]>summary:after { transform: rotate(45deg) }
 .event-body { padding: 0 0 20px 4.1em; font-size: 14px }
-.event-body img { max-width: 320px; margin-bottom: 8px; border-radius: 5px }
-.event-body img:last-child { margin-bottom: 0 }
+.event-body .enlarge { max-width: 320px; border-radius: 5px; overflow: hidden }
+.event-body .enlarge:not(:last-child) { margin-bottom: 8px }
 .press { --surface: var(--blue); scroll-margin-top: 50px; padding: 0 0 calc(var(--gap) + var(--edge)) }
 .newsprint {
   position: relative; display: grid; grid-template-columns: 30% 1fr; align-items: center; padding: 3% 5%; gap: 5%;
@@ -672,7 +673,7 @@ footer .edge { width: 100%; left: 0; transform: none }
   .journal-grid { grid-template-columns: 1fr; gap: 34px }
   .album { position: relative; top: auto; margin: auto; width: min(92%, 470px); padding-top: 0 }
   .event-body { padding-left: 0 }
-  .event-body img { max-width: 100% }
+  .event-body .enlarge { max-width: 100% }
   .faq { display: block }
   .faq-title { margin-bottom: 36px; text-align: center }
   .contact-grid { display: block; text-align: center }

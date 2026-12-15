@@ -137,7 +137,7 @@ function paintPaper(now) {
   if (!paperVisible) return;
   const w=scatter.clientWidth, h=scatter.clientHeight;
   const scale=Math.min(devicePixelRatio,2,1800/w);
-  const size=Math.min(24,Math.max(13,w*.015));
+  const size=Math.min(26,Math.max(15,w*.016));
   if (paperCanvas.width!==Math.round(w*scale)||paperCanvas.height!==Math.round(h*scale)) {
     paperCanvas.width=Math.round(w*scale);
     paperCanvas.height=Math.round(h*scale);
@@ -145,21 +145,29 @@ function paintPaper(now) {
   const t=motion.matches ? now/1000 : 0;
   paperInk.setTransform(scale,0,0,scale,0,0);
   paperInk.clearRect(0,0,w,h);
-  driftingPaper(paperInk,w,h,t,w<701?48:72,size,false);
+  driftingPaper(paperInk,w,h,t,w<701?120:192,size,false);
+  // Larger, slower turns along the sides keep the centre clear for the title.
+  const edges=w<701?24:36;
+  for (let i=0;i<edges;i++) {
+    const phase=i*2.4, sway=t*(1.1+i%4*.22)+phase;
+    const inset=w*(.015+.14*((i*.618)%1))+size*1.5*Math.sin(sway);
+    const y=((i*.75487767+t*(.105+i%5*.014))%1)*(h+size*4)-size*2;
+    drawPaper(paperInk,i,i%2?inset:w-inset,y,size*(1.32+i%4*.17),t*.72,phase+.55*Math.sin(sway),false);
+  }
   if (launchTime!==null && now>=launchTime) {
-    for (let i=0;i<76;i++) {
-      const side=i%2?1:-1, first=i<16;
-      const age=(now-launchTime-(first?0:1044)-i%7*55)/1000;
+    for (let i=0;i<156;i++) {
+      const side=i%2?1:-1, first=i<36;
+      const age=(now-launchTime-(first?0:1044)-i*73%480)/1000;
       if (age<0 || age>4) continue;
-      const reach=first ? .08+i*7%20/100 : .13+i*29%62/100;
-      const rise=first ? .22+i*7%27/100 : .28+i*43%45/100;
+      const reach=first ? .08+i*7%20/100 : .1+i*29%71/100;
+      const rise=first ? .22+i*7%27/100 : .34+i*43%55/100;
       const x=w*((side>0?-.02:1.02)+side*reach*(1-Math.exp(-2.35*age)))+size*2*Math.sin(i+age*3.7);
       const y=h*((first?.61:.78)-rise*(1-Math.exp(-4.9*age))+.23*age*age/(age+.65));
       paperInk.globalAlpha=Math.min(1,(4-age)*1.8);
       drawPaper(paperInk,i,x,y,size*(.8+i%7*.12),age*1.3,side*(i+2.7*age),false);
     }
     paperInk.globalAlpha=1;
-    if (now-launchTime>5400) launchTime=null;
+    if (now-launchTime>5540) launchTime=null;
   }
   if (motion.matches) paperFrame=requestAnimationFrame(paintPaper);
 }
@@ -810,7 +818,7 @@ for (const button of document.querySelectorAll('.enlarge')) {
     const picture = button.querySelector('img');
     viewer.querySelector('img').src = picture.src;
     viewer.querySelector('img').alt = picture.alt;
-    viewer.querySelector('p').textContent = button.parentElement.querySelector('figcaption').textContent;
+    viewer.querySelector('p').textContent = button.parentElement.querySelector('figcaption')?.textContent || picture.alt;
     viewer.showModal();
   });
 }
