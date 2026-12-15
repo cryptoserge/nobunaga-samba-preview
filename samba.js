@@ -230,6 +230,7 @@ function paintCastle(t) {
     const u = Math.min(1,Math.max(0,(t-a)/(b-a)));
     return u*u*(3-2*u);
   };
+  const towerScale = 1 + 1.25 * ease(2.29,2.68) * (1 - ease(2.75,2.92));
   const tilt = ease(1.9,2.64), rise = ease(3.4,6.1), front = ease(6.32,7.22);
   const lookIn = ease(2.55,3.38) * (1-ease(3.86,4.94));
   const pitch = (90 - 44*tilt - 18*tilt*(1-ease(2.67,3.32)) - 28*rise - 18*front + 21*lookIn) * Math.PI/180;
@@ -361,12 +362,18 @@ function paintCastle(t) {
   // Draw above the first floor so the back edge of the well cannot hide the spire.
   function pagoda() {
     const k=ease(2.2,2.69), z=4.9-4*ease(3.97,4.57);
+    const [x,y]=point([0,0],z);
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(towerScale,towerScale);
+    ctx.translate(-x,-y);
     const baseRing = expand(outlines[5],.66*k);
     flat(expand(baseRing,1.37),z,navy);
     walls(baseRing,z,z+5*k,vermilion,true);
     roof(baseRing,z+4.9*k,z+6.9*k,1.64,.12);
     line(point([0,0],z+6.8*k),point([0,0],z+10*k),navy,5);
     for (let j=0;j<3;j++) line(point([-.75,0],z+(7.5+j*.85)*k),point([.75,0],z+(7.5+j*.85)*k),gold,4);
+    ctx.restore();
   }
   // Six Blender v06 floor finishes, in 960px squares at 24px/m.
   function flooring(i,z,amount) {
@@ -476,8 +483,8 @@ function paintCastle(t) {
     if (wall<1) {
       const floor=ease(start-.06,start+.12);
       if (floor) flooring(i,z,floor);
-      if (i===0) pagoda();
       if (i<3) frame(rim,z,top,start);
+      if (i===0) pagoda();
       frame(ring,z,top,start);
     }
     if (!wall) continue;
@@ -610,19 +617,20 @@ const film = document.querySelector('.film');
 const dance = document.querySelector('.dance');
 const waves = [...document.querySelectorAll('.wave')];
 const poses = [...dance.querySelectorAll('.poses button')];
+const practiceLyric = dance.querySelectorAll('.practice-lyric span');
 const beats = [...dance.querySelectorAll('.rhythm i')];
 const claps = dance.querySelectorAll('h2 b');
 const demo = dance.querySelector('.demo');
 // In the Jōgon-in lesson the three claps are about half as long as each arm movement.
 const steps = [
-  [0, 1400, '右手を右にひらいて。'],
-  [1, 1400, '次は、左手を左にひらいて。'],
-  [2, 700, '胸の前で、トン！'],
-  [2, 700, 'もう一度、トン！'],
-  [2, 700, '3回目、トン！', 1000],
-  [3, 1400, '右手を胸の前に出して。'],
-  [4, 1400, '右手に左手を重ねて。'],
-  [5, 1800, '左手をいったん引いて、もう一度前へ！', 2000]
+  [0, 1200, '右手を右にひらいて。'],
+  [1, 1200, '次は、左手を左にひらいて。'],
+  [2, 600, '胸の前で、トン！'],
+  [2, 600, 'もう一度、トン！'],
+  [2, 600, '3回目、トン！', 1000],
+  [3, 1200, '右手を胸の前に出して。'],
+  [4, 1200, '右手に左手を重ねて。'],
+  [5, 1500, '左手をいったん引いて、もう一度前へ！', 2000]
 ];
 // Mirrored practice view. The right fist stays still while the left hand circles back.
 const leftDemo = document.querySelector('#left-demo');
@@ -692,6 +700,7 @@ function showBeat(index) {
   poses.forEach((button, n) => button.setAttribute('aria-pressed', String(n === pose)));
   claps.forEach((word, n) => word.classList.toggle('sounding', n + 2 === index));
   beats.forEach((dot, n) => dot.classList.toggle('beat', n === index));
+  practiceLyric.forEach((part, n) => part.classList.toggle('sung', n === [0,1,2,2,2,3,3,4][index]));
   dance.querySelector('.step-copy').textContent = instruction;
   cancelAnimationFrame(armFrame);
   if (pose === 5) {
@@ -946,3 +955,96 @@ function armAbout() {
 }
 if ((reader || document.documentElement).scrollTop) armAbout();
 else (reader || window).addEventListener('scroll', armAbout, { once: true, passive: true });
+
+const song = document.querySelector('#song');
+const tracks = song.querySelectorAll('audio');
+const switches = song.querySelectorAll('.track-switch button');
+const playSong = song.querySelector('.song-play');
+const progress = song.querySelector('.timeline input');
+const elapsed = song.querySelector('.timeline span');
+const songError = song.querySelector('.song-error');
+const lyrics = song.querySelector('#lyrics');
+const lines = [...lyrics.querySelectorAll('p')];
+const hook = song.querySelector('.hook');
+const expandLyrics = song.querySelector('.show-lyrics');
+const follow = song.querySelector('.follow-song');
+let track = tracks[0];
+let currentLine = null;
+
+function centerLine() {
+  if (lyrics.hidden || !follow.hidden) return;
+  const top = currentLine ? currentLine.offsetTop + (currentLine.offsetHeight - lyrics.clientHeight) / 2 : 0;
+  lyrics.scrollTo({ top, behavior: motion.matches ? 'smooth' : 'auto' });
+}
+function updateSong() {
+  const t = track.currentTime;
+  elapsed.textContent = Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+  progress.value = t;
+  progress.setAttribute('aria-valuetext', elapsed.textContent);
+  const last = lines.findLast(line => +line.dataset.at <= t);
+  const line = last && t < Number(last.dataset.end || Infinity) ? last : null;
+  if (line === currentLine) return;
+  currentLine?.classList.remove('active');
+  currentLine = line;
+  currentLine?.classList.add('active');
+  [...hook.children].forEach((p,i) => p.classList.toggle('active', line === lines[13+i]));
+  if (line || !last) centerLine();
+}
+function showLyrics(open) {
+  lyrics.hidden = !open;
+  hook.hidden = open;
+  expandLyrics.setAttribute('aria-expanded', String(open));
+  expandLyrics.textContent = open ? '歌詞を閉じる' : '歌詞を全部見る';
+  follow.hidden = true;
+  centerLine();
+}
+function startSong() {
+  songError.hidden = true;
+  track.play().catch(error => {
+    if (error.name !== 'AbortError') songError.hidden = false;
+  });
+}
+function updatePlayback() {
+  song.classList.toggle('playing', !track.paused);
+  playSong.setAttribute('aria-label', track.paused ? '再生' : '一時停止');
+}
+tracks.forEach((audio,i) => {
+  for (const event of ['play','pause','ended']) audio.addEventListener(event, updatePlayback);
+  for (const event of ['timeupdate','seeked']) audio.addEventListener(event, updateSong);
+  switches[i].addEventListener('click', () => {
+    if (audio === track) return;
+    const resume = !track.paused;
+    const time = track.currentTime;
+    track.pause();
+    track = audio;
+    switches.forEach((button,j) => button.setAttribute('aria-pressed', String(i === j)));
+    track.currentTime = time;
+    if (resume) startSong();
+  });
+});
+playSong.addEventListener('click', () => {
+  if (!track.paused) return track.pause();
+  if (!track.currentTime || track.ended) showLyrics(true);
+  startSong();
+});
+song.querySelector('.chorus').addEventListener('click', () => {
+  follow.hidden = true;
+  track.currentTime = +lines[13].dataset.at;
+  startSong();
+});
+progress.addEventListener('input', () => {
+  track.currentTime = +progress.value;
+  updateSong();
+});
+expandLyrics.addEventListener('click', () => showLyrics(lyrics.hidden));
+for (const event of ['wheel','touchmove','keydown']) {
+  lyrics.addEventListener(event, () => { follow.hidden = false }, { passive:true });
+}
+follow.addEventListener('click', () => {
+  follow.hidden = true;
+  centerLine();
+});
+lyrics.querySelector('a').addEventListener('click', () => {
+  if (plan.hidden) planLink.click();
+});
+videoLink.addEventListener('click', () => track.pause());

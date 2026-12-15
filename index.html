@@ -9,8 +9,8 @@
 <meta name="description" content="安土と近江を、歌って踊って。信長サンバの振り付け、出演予定と記録、1,000人踊りの参加人数をご紹介します。">
 <link rel="preload" as="image" href="assets/tenshu-sashizu.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/azuchi-floors.webp" fetchpriority="high">
-<link rel="stylesheet" href="samba.css?v=tower21">
-<script src="samba.js?v=tower21" defer></script>
+<link rel="stylesheet" href="samba.css?v=song22">
+<script src="samba.js?v=song22" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">本文へ</a>
@@ -42,13 +42,13 @@
   <header class="mast">
     <a class="anniversary" href="#top"><span class="bloom" aria-hidden="true">✿</span>安土城築城450年</a>
     <nav aria-label="主なメニュー">
-      <a href="#about">信長サンバって何？</a><a href="#next">出演予定</a><a href="#dance">振り付け</a><a href="#journal">出演記録</a>
+      <a href="#about">信長サンバって何？</a><a href="#song">楽曲・歌詞</a><a href="#next">出演予定</a><a href="#dance">振り付け</a><a href="#journal">出演記録</a>
       <a href="#cast">演者紹介</a><a href="#contact">お問い合わせ</a>
     </nav>
   </header>
   <button type="button" class="menu-toggle" aria-label="メニュー" aria-controls="site-menu" aria-expanded="false"><i></i><i></i><i></i></button>
   <nav id="site-menu" aria-label="ページ内メニュー" hidden>
-    <a href="#top">トップ</a><a href="#about">信長サンバって何？</a><a href="#next">次の出演予定</a><a href="#goal">1,000人踊り</a>
+    <a href="#top">トップ</a><a href="#about">信長サンバって何？</a><a href="#song">楽曲・歌詞</a><a href="#next">次の出演予定</a><a href="#goal">1,000人踊り</a>
     <a href="#dance">振り付け</a><a href="#journal">出演記録</a><a href="#cast">演者紹介</a>
     <a href="#press">メディア掲載</a><a href="#story">天守指図</a><a href="#faq">よくある質問</a><a href="#contact">お問い合わせ</a>
   </nav>
@@ -322,9 +322,98 @@
         <div class="about-text">
           <p class="answer">安土城築城450年を祝う、<span>みんなの歌と踊り。</span></p>
           <p class="about-copy">安土城の不思議や面白さを、<br>もっとたくさんの人に知ってほしい。<br>みんなで踊って、安土と近江を盛り上げたい。<br>そんな思いから「信長サンバ」を作りました。</p>
-          <p class="about-copy">一番で歌う「<a href="#story">天守指図</a>」を開くと、<br>天主の真ん中に、大きな吹抜け！</p>
-          <p class="about-copy">ノブロウが歌い出したら、<br>右手、左手、手拍子を3回！<br>続けて前に、右手、左手、左！</p>
+          <p class="about-copy">天高くそびえる安土城を思い浮かべながら、<br>みなさんも一緒に歌って踊りましょう！</p>
           <a class="about-link" href="#dance">サビを覚える <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+    </section>
+    <section id="song" aria-labelledby="song-title">
+      <div class="song-layout">
+        <h2 id="song-title">一緒に<span>歌</span>おう！</h2>
+        <div class="sleeve" aria-hidden="true">
+          <div class="vinyl">
+            <svg viewBox="12 44 2040 650" fill="white" stroke="white" stroke-width="7"><use href="#title-art"/></svg>
+          </div>
+          <img src="assets/noburo-natural.webp" alt="" width="1254" height="1254" loading="lazy">
+          <svg class="notes" viewBox="0 0 500 450" fill="currentColor">
+            <path d="M36 104V46l61-22v64c0 20-35 27-35 8 0-10 12-16 23-15V52L48 65v45c0 21-36 26-36 8 0-10 13-15 24-14Z"/>
+            <path fill="var(--red)" d="M449 117l13-60c4 20 43 29 22 59 3-18-9-20-15-26l-8 39c-4 19-39 14-36-3 2-10 13-12 24-9Z"/>
+            <path fill="white" d="M35 153q3 26 26 30-23 2-26 30-4-28-26-30 22-4 26-30M461 267q3 32 32 37-29 2-32 37-4-35-32-37 28-5 32-37"/>
+          </svg>
+        </div>
+        <div class="song-console">
+          <div class="soundtrack">
+            <audio src="assets/samba-vocal.mp3" preload="metadata"></audio>
+            <audio src="assets/samba-karaoke.mp3" preload="none"></audio>
+            <button type="button" class="song-play" aria-label="再生"><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <div class="track">
+              <div class="track-switch" role="group" aria-label="音源">
+                <button type="button" aria-pressed="true">歌入り</button>
+                <button type="button" aria-pressed="false">カラオケ</button>
+              </div>
+              <div class="timeline">
+                <span>0:00</span>
+                <input type="range" min="0" max="227.4" step="0.1" value="0" aria-label="再生位置">
+                <span>3:47</span>
+              </div>
+            </div>
+          </div>
+          <p class="song-error" role="alert" hidden>音源を再生できませんでした。もう一度再生してください。</p>
+          <div class="song-actions">
+            <button type="button" class="chorus"><svg aria-hidden="true"><use href="#play"/></svg>サビから聴く</button>
+            <button type="button" class="show-lyrics" aria-expanded="false" aria-controls="lyrics">歌詞を全部見る</button>
+          </div>
+          <div class="song-sheet">
+            <div class="hook">
+              <p>サンバ サンバ <span>信長サンバ</span></p>
+              <p>安土を建てるぞ 夢では終わらせぬ！</p>
+              <p>サンバ サンバ <span>信長サンバ</span></p>
+              <p>天下布武で 腰を振れい！</p>
+            </div>
+            <div id="lyrics" tabindex="0" role="region" aria-label="信長サンバ 歌詞全文" hidden>
+              <p data-at="5.25">我こそは 織田信長にござる！</p>
+              <p data-at="12.6">安土の夢を 今ここに！</p>
+              <p data-at="17.9">太鼓 鳴らせい！</p>
+              <p data-at="20.75" data-end="24.5">踊り 起こせい！</p>
+              <p data-at="43.85" class="verse">空を突く城 ただの昔話にあらず</p>
+              <p data-at="51.25">土の中より 石が語るでござる</p>
+              <p data-at="58.65">図を見よ <a href="#story">天守指図</a>でござる</p>
+              <p data-at="62.25">「ほれ こうなっておる」と</p>
+              <p data-at="64.1">申してみせるぞえ</p>
+              <p data-at="66" class="verse">反りの石垣 ぐっと踏ん張る腰つき</p>
+              <p data-at="69.7">穴太の技よ 渋いのう 渋いのう</p>
+              <p data-at="73.35">見栄だけでなく 理も通す</p>
+              <p data-at="77.1">それが信長流 たぶんでござる！</p>
+              <p data-at="80.8" class="verse">サンバ サンバ 信長サンバ</p>
+              <p data-at="84.5">安土を建てるぞ 夢では終わらせぬ！</p>
+              <p data-at="88.2">サンバ サンバ 信長サンバ</p>
+              <p data-at="91.9" data-end="97.5">天下布武で 腰を振れい！</p>
+              <p data-at="110.35" class="verse">作り方の紙をな</p>
+              <p data-at="111.65">わしは「仕様書」と呼ぶでござる</p>
+              <p data-at="114">つまり 「どう作るか書いた紙」じゃ</p>
+              <p data-at="115.9">段取り立てて 迷いを減らし</p>
+              <p data-at="117.7">皆で進む それが城づくり</p>
+              <p data-at="121">サンバの肝よ！</p>
+              <p data-at="125.1" class="verse">サンバ サンバ 信長サンバ</p>
+              <p data-at="128.8">石も木も人も 一つに束ねよ！</p>
+              <p data-at="132.5">サンバ サンバ 信長サンバ</p>
+              <p data-at="136.2" data-end="141">笑って学べば 強くなるでござる！</p>
+              <p data-at="154.75" class="verse">笑われてもよい 疑われてもよい</p>
+              <p data-at="158.45">ただ 調べて 確かめて 語り継ぐ</p>
+              <p data-at="162.1">城は石でできるが 城を建てるのは</p>
+              <p data-at="165.8">人の心でござる</p>
+              <p data-at="173.15" class="verse">サンバ サンバ 信長サンバ</p>
+              <p data-at="176.9">安土の光よ 今一度 燃え上がれ！</p>
+              <p data-at="180.55">サンバ サンバ 信長サンバ</p>
+              <p data-at="184.25" data-end="190.5">わしが先陣 皆 続けい！</p>
+              <p data-at="196.45" class="verse">以上 織田信長でござった！</p>
+              <p data-at="200.1">踊り足りぬ者は もう一回でござる！</p>
+              <p data-at="208.35" data-end="212.2" class="verse">サンバ サンバ</p>
+              <p data-at="215.8" data-end="219.7">サンバ サンバ</p>
+            </div>
+            <button type="button" class="follow-song" hidden>再生中の歌詞へ</button>
+          </div>
+          <p class="song-credits"><span>作詞・歌唱　ヒストリア・ノブロウ</span> <span>作曲　第七代目 スゲ乃や</span></p>
         </div>
       </div>
     </section>
@@ -438,6 +527,7 @@
           <button type="button" aria-pressed="false" aria-haspopup="dialog" aria-controls="left-demo" aria-label="もう一度、左。動きを大きく見る"><i></i><strong>もう一度、左</strong></button>
         </div>
         <div class="rhythm" aria-hidden="true"><i class="beat">右</i><i>左</i><i>トン</i><i>トン</i><i>トン</i><i>右</i><i>左</i><i>左</i></div>
+        <p class="practice-lyric"><span class="sung">サンバ</span> <span>サンバ</span> <span>信長サンバ</span><br><span>安土を建てるぞ</span> <span>夢では終わらせぬ！</span></p>
         <p class="step-copy">右手を右にひらいて。</p>
         <div class="lesson-actions">
           <button class="button demo" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#play"/></svg><span>動きを見る</span></button>
@@ -518,7 +608,7 @@
             <div class="portrait"><img src="assets/noburo-natural.webp" alt="マイクを握るヒストリア・ノブロウ" loading="lazy"></div>
             <h3>ヒストリア・ノブロウ</h3>
             <p class="caption">発案・歌・信長役</p>
-            <p>「信長サンバ」の生みの親。安土城の真実を求めて、城跡の礎石に残る傷を調べています。一番の歌詞に登場する「天守指図」に描かれた柱の位置と照らし合わせ、その成果を日本建築学会で発表しました。<br>舞台では赤いマントをひるがえし、信長の口上で踊りの始まりを告げます。</p>
+            <p>「信長サンバ」の生みの親。安土城の真実を求めて、日夜研究しています。<br>舞台では赤いマントをひるがえし、信長の口上で踊りの始まりを告げます。</p>
           </article>
           <article>
             <div class="portrait trio">
@@ -528,7 +618,7 @@
             </div>
             <h3 lang="en">DANCE STUDIO BAN</h3>
             <p class="caption">振付・踊り　代表 伴綾子</p>
-            <p>「みんなで踊って、安土と近江を盛り上げたい！」<br>「信長サンバ」に込めた私たちの思いに共感してくれたのが、近江八幡のダンススタジオを率いる伴綾子さんです。初めての人もその場で一緒に踊れるように、振り付けを一生懸命考えてくれました。<br><a class="line-link" href="https://dancestudioban.com/" target="_blank" rel="noopener">スタジオの公式サイト <svg aria-hidden="true"><use href="#arrow"/></svg></a></p>
+            <p>「みんなで踊って、安土と近江を盛り上げたい！」<br>「信長サンバ」に込めた私たちの思いに共感してくれたのが、近江八幡のダンススタジオを率いる伴綾子さんです。初めての人もその場で一緒に踊れるように、楽しい振付けを考案してくださいました。<br><a class="line-link" href="https://dancestudioban.com/" target="_blank" rel="noopener">スタジオの公式サイト <svg aria-hidden="true"><use href="#arrow"/></svg></a></p>
           </article>
         </div>
       </div>
@@ -582,9 +672,6 @@
     <section class="wrap faq" id="faq">
       <div class="faq-title"><h2>よくある質問</h2></div>
       <details><summary>初めてでも一緒に踊れますか？</summary><p>もちろんです。右手、左手の順に横へひらき、胸の前で手拍子を3回。次は右手を胸の前に出し、左手を重ねて、もう一度左手を出します。　<a href="#dance">サビの振り付け</a>を見ながら、一緒にやってみましょう。</p></details>
-      <details><summary>次はいつ、どこで踊れますか？</summary><p>日時と会場が決まり次第、<a href="#next">次の出演予定</a>でお知らせします。参加方法は各イベントの案内をご覧ください。</p></details>
-      <details><summary>動画で練習できますか？</summary><p><a href="https://youtu.be/1G73nefC49s" target="_blank" rel="noopener">約1分のお手本動画（YouTube）</a>を見ながら、一緒に踊りましょう。<br>サビをゆっくり覚えたい方は、<a href="https://youtu.be/5s5-2dyCnS8?t=2599" target="_blank" rel="noopener">浄厳院での伴先生のレッスン（YouTube）</a>をどうぞ。振り付けの説明から始まります。</p></details>
-      <details><summary>1,000人踊りの数え方は？</summary><p>「1,000人踊り」は、各回で一緒に踊った方の延べ人数です。例えば、春と秋の2回の催しで踊った方は、延べ2人と数えます。レギュラー演者と見学の方は含みません。<a href="#journal">会場ごとの記録を見る</a></p></details>
       <details><summary>歌に出てくる「天守指図」って何？</summary><p>「てんしゅさしず」と読みます。安土城の天主の間取りを描いた図面です。中央には地階から三階まで続く大きな吹抜けがあります。<a href="#story">天守指図とお城の中を見る</a></p></details>
       <details><summary>学校や地域で曲を使えますか？</summary><p>音源を流したいときや、振り付けを使って踊りたいときは、行事名、開催日、使い方を添えて<a href="#contact">会の窓口</a>へご相談ください。動画を公開する予定があれば、掲載先もお知らせください。</p></details>
       <details><summary>イベントに呼べますか？</summary><p><a href="#contact">出演のご相談</a>から、催しの名前、希望日時、会場をお知らせください。お客さんも一緒に踊る時間を設けたい場合は、その旨もお書き添えください。</p></details>
