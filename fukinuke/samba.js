@@ -798,21 +798,12 @@ motion.addEventListener('change', sizePractice);
 sizePractice();
 draw();
 
-const entrances = document.querySelectorAll('.goal h2, .shout, .cast article, .print, .newsprint, .model, .end-castle');
+const entrances = document.querySelectorAll('.goal h2, .shout, .cast article, .print, .newsprint, .model');
 const reveal = new IntersectionObserver(entries => {
   for (const entry of entries) {
     if (!entry.isIntersecting) continue;
     reveal.unobserve(entry.target);
     if (!motion.matches) continue;
-    if (entry.target.matches('.about-castle')) {
-      entry.target.animate([
-        { transform: 'none' },
-        { transform: 'scale(1.04,.94)', offset: .22 },
-        { transform: 'translateY(-7%) rotate(3deg)', offset: .54 },
-        { transform: 'none' }
-      ], { duration: beatMs, iterations: 3, easing: 'ease-in-out' });
-      continue;
-    }
     if (entry.target.matches('.about h2')) {
       entry.target.querySelector('i').animate([
         { transform: 'rotate(-18deg) scale(.55)', opacity: 0 },
@@ -845,7 +836,7 @@ entrances.forEach(item => reveal.observe(item));
 
 // Wait for the first scroll before the next scene can play, even on tall screens.
 function armAbout() {
-  document.querySelectorAll('.about h2, .wonder, .about-castle').forEach(item => reveal.observe(item));
+  document.querySelectorAll('.about h2, .wonder').forEach(item => reveal.observe(item));
 }
 if ((reader || document.documentElement).scrollTop) armAbout();
 else (reader || window).addEventListener('scroll', armAbout, { once: true, passive: true });

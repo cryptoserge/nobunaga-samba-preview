@@ -627,8 +627,7 @@ footer .wrap { position: relative }
 .encore svg { width: 100%; height: auto; overflow: visible }
 .encore:hover { rotate: 3deg }
 footer .edge { width: 100%; left: 0; transform: none }
-.end-castle { position: absolute; top: -35px; width: 14%; transform: rotate(-12deg) }
-.contact-grid { display: flex; justify-content: space-between; align-items: center; gap: 28px; padding-left: 19% }
+.contact-grid { display: flex; justify-content: space-between; align-items: center; gap: 28px }
 .contact-grid h2 { font-size: clamp(24px, 2.5vw, 42px); margin-bottom: 12px }
 .contact-grid p { font-size: 14px; max-width: 35em }
 .contact-button { white-space: nowrap }
@@ -647,8 +646,7 @@ footer .edge { width: 100%; left: 0; transform: none }
   .event-body img { max-width: 100% }
   .faq { display: block }
   .faq-title { margin-bottom: 36px; text-align: center }
-  .contact-grid { display: block; padding: 0; text-align: center }
-  .end-castle { position: static; margin: auto auto 18px; width: 125px }
+  .contact-grid { display: block; text-align: center }
   .contact-button { margin: 20px auto 0 }
   .contact-grid p { margin: auto }
 }
@@ -779,7 +777,6 @@ footer .edge { width: 100%; left: 0; transform: none }
 .about-copy { font-size:clamp(16px,1.61cqw,21px); line-height:1.92; font-weight:800; margin:1.4em auto 0 }
 .about-copy + .about-copy { margin-top:.85em }
 .about-copy a { color:var(--sun); text-decoration:underline; text-underline-offset:4px }
-.about-castle { width:25%; position:absolute; bottom:-1.5%; left:-3%; transform-origin:50% 98% }
 .about-link { display:inline-flex; align-items:center; gap:1em; font:400 clamp(15px,1.5cqw,21px)/1.4 var(--poster); margin-top:1.3em; border-bottom:3px solid var(--sun); padding-bottom:.3em }
 .about-link svg { rotate:90deg }
 .about a:hover { color:var(--sun); text-decoration:none }
@@ -796,6 +793,5 @@ footer .edge { width: 100%; left: 0; transform: none }
   .answer { font-size:5.75cqw; line-height:1.43; padding:.36em .9em .5em }
   .answer span { display:block }
   .about-copy { font-size:min(4.15cqw,18px); line-height:1.95; letter-spacing:-.035em }
-  .about-castle { width:26%; left:-3.5%; bottom:-.5% }
-  .about-link { margin:2em 0 0 12%; font-size:clamp(15px,4.5cqw,22px) }
+  .about-link { margin-top:2em; font-size:clamp(15px,4.5cqw,22px) }
 }
