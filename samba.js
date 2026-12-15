@@ -367,12 +367,16 @@ function paintCastle(t) {
     ctx.translate(x,y);
     ctx.scale(towerScale,towerScale);
     ctx.translate(-x,-y);
-    const baseRing = expand(outlines[5],.66*k);
+    const baseRing = expand(outlines[5],.36*k);
     flat(expand(baseRing,1.37),z,navy);
     walls(baseRing,z,z+5*k,vermilion,true);
     roof(baseRing,z+4.9*k,z+6.9*k,1.64,.12);
-    line(point([0,0],z+6.8*k),point([0,0],z+10*k),navy,5);
-    for (let j=0;j<3;j++) line(point([-.75,0],z+(7.5+j*.85)*k),point([.75,0],z+(7.5+j*.85)*k),gold,4);
+    line(point([0,0],z+6.8*k),point([0,0],z+10*k),navy,4);
+    for (let j=0;j<3;j++) {
+      const h=z+(7.5+j*.85)*k, a=point([-.54,0],h), b=point([.54,0],h);
+      line(a,b,navy,4.5);
+      line(a,b,gold,2.5);
+    }
     ctx.restore();
   }
   // Six Blender v06 floor finishes, in 960px squares at 24px/m.
@@ -484,8 +488,8 @@ function paintCastle(t) {
       const floor=ease(start-.06,start+.12);
       if (floor) flooring(i,z,floor);
       if (i<3) frame(rim,z,top,start);
-      if (i===0) pagoda();
       frame(ring,z,top,start);
+      if (i===0) pagoda();
     }
     if (!wall) continue;
     const wallTop=mix(z,top,wall);
