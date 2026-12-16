@@ -137,7 +137,7 @@ scatter.addEventListener('animationstart', event => {
     soundButton.classList.remove('prompt');
     if (!introMuted && !document.hidden && (!audioContext || audioContext.state === 'running')) playIntro();
     else {
-      cancelPreroll();
+      if (!track.paused) track.pause();
       soundState(false);
     }
   }
@@ -592,9 +592,8 @@ function endOpening(event) {
   if (event?.type !== 'animationend') launchTime=null;
   if (introPending) {
     introPending = false;
-    cancelPreroll();
     soundButton.classList.remove('prompt');
-    soundButton.hidden = true;
+    soundButton.hidden = track.paused;
   }
   cancelAnimationFrame(castleFrame);
   stage.classList.remove('opening');
@@ -1013,29 +1012,18 @@ function prepareIntro() {
   }
   soundState(!introMuted && (!audioContext || audioContext.state === 'running'));
 }
-function cancelPreroll() {
-  if (introGain?.gain.value !== 0) return;
-  track.pause();
-  track.currentTime = 0;
-  introGain.gain.value = .32;
-}
 function playIntro() {
   if (audioContext && !introGain) {
     introGain = audioContext.createGain();
     audioContext.createMediaElementSource(track).connect(introGain).connect(audioContext.destination);
   }
-  // iOS needs play() inside the tap. Run silently up to the paper-in cue.
-  const chorus = +lines[13].dataset.at;
-  if (introPending) {
-    const paper = scatter.getAnimations().find(a => a.animationName === 'paper-in');
-    const remaining = paper ? Math.max(0, paper.effect.getTiming().delay - paper.currentTime) / 1000 : 0;
-    introGain.gain.value = 0;
-    track.currentTime = chorus - remaining;
-  } else {
-    if (track.paused || Math.abs(track.currentTime - chorus) > .08) track.currentTime = chorus;
-    if (introGain) introGain.gain.value = .32;
-    else track.volume = .32;
-  }
+  if (introGain) introGain.gain.value = .32;
+  else track.volume = .32;
+  // Start on the tap, counting back from the chorus by the time left to confetti.
+  const paper = introPending && scatter.getAnimations().find(a => a.animationName === 'paper-in');
+  const remaining = paper ? Math.max(0, paper.effect.getTiming().delay - paper.currentTime) / 1000 : 0;
+  const position = +lines[13].dataset.at - remaining;
+  if (track.paused || Math.abs(track.currentTime - position) > .08) track.currentTime = position;
   if (!track.paused) return;
   track.play().catch(error => {
     if (error.name === 'AbortError') return;
@@ -1047,14 +1035,12 @@ soundButton.addEventListener('click', () => {
   introMuted = soundButton.getAttribute('aria-pressed') === 'true';
   soundState(!introMuted);
   if (introMuted) {
-    if (introPending) cancelPreroll();
-    return track.pause();
-  }
-  audioContext?.resume();
-  if (introPending) {
-    if (audioContext) playIntro();
+    track.pause();
+    if (introPending) track.currentTime = 0;
     return;
   }
+  audioContext?.resume();
+  if (introPending) return playIntro();
   if (track.currentTime && !track.ended) {
     track.play().catch(() => soundState(false));
   } else playIntro();
