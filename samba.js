@@ -995,6 +995,9 @@ const soundButton = document.querySelector('.intro-sound');
 const record = song.querySelector('.vinyl');
 let audioContext, introGain, beforeIntro, introPending = false, introMuted = false;
 
+const leadStart = +lines[13].dataset.at - 6;
+let leadBuffer, leadSource, vocalGate, seekFrame;
+
 function soundState(on) {
   soundButton.setAttribute('aria-pressed', String(on));
   soundButton.title = on ? '音を止める' : '音を出す';
@@ -1007,31 +1010,89 @@ function prepareIntro() {
   track.preload = 'auto';
   // Buffer the lead-in before the first tap, even on browsers that load by range.
   beforeIntro = track.currentTime;
-  track.currentTime = +lines[13].dataset.at - 6;
+  if (track.readyState) track.currentTime = leadStart;
   // Use a gain node for iOS, where the device owns the media volume.
   if (!audioContext && window.AudioContext && !track.src.startsWith('file:')) {
     audioContext = new AudioContext();
+    const leadUrl = document.querySelector('#intro-audio').href;
+    fetch(leadUrl).then(r => r.arrayBuffer()).then(data => audioContext.decodeAudioData(data))
+      .then(buffer => { leadBuffer = buffer }).catch(() => {});
     audioContext.onstatechange = () => {
       if (introPending) soundState(!introMuted && audioContext.state === 'running');
     };
   }
   soundState(!introMuted && (!audioContext || audioContext.state === 'running'));
 }
+function stopLead() {
+  cancelAnimationFrame(seekFrame);
+  seekFrame = null;
+  leadSource?.stop();
+  leadSource = null;
+}
+tracks[0].addEventListener('pause', () => {
+  if (tracks[0].paused) stopLead();
+});
+
+// Only the short excerpt can be heard while Safari loads or seeks the full song.
+function cueVocal(position) {
+  const vocal = tracks[0];
+  const started = performance.now();
+  if (vocalGate) vocalGate.gain.cancelScheduledValues(0).value = 0;
+  else vocal.volume = 0;
+  if (vocal.readyState) vocal.currentTime = position;
+  let previous, leadGain;
+  function align() {
+    if (vocal.paused || track !== vocal) return stopLead();
+    const target = position + (performance.now() - started) / 1000;
+    if (!leadSource && leadBuffer && target < leadStart + leadBuffer.duration) {
+      leadSource = audioContext.createBufferSource();
+      leadSource.buffer = leadBuffer;
+      leadGain = audioContext.createGain();
+      leadSource.connect(leadGain).connect(introGain);
+      leadSource.start(0, Math.max(0, target - leadStart));
+    }
+    const t = vocal.currentTime;
+    if (vocal.readyState && !vocal.seeking) {
+      if (t < leadStart - .01 || Math.abs(t - target) > .15) {
+        vocal.currentTime = target;
+        previous = undefined;
+      } else if (vocal.readyState >= 2 && t > previous + .08) {
+        if (leadSource) {
+          const now = audioContext.currentTime;
+          leadGain.gain.setValueAtTime(1, now).linearRampToValueAtTime(0, now + .04);
+          vocalGate.gain.setValueAtTime(0, now).linearRampToValueAtTime(1, now + .04);
+          leadSource.stop(now + .04);
+          leadSource = null;
+        } else if (vocalGate) vocalGate.gain.value = 1;
+        else vocal.volume = .32;
+        seekFrame = null;
+        return;
+      } else previous ??= t;
+    }
+    seekFrame = requestAnimationFrame(align);
+  }
+  seekFrame = requestAnimationFrame(align);
+}
 function playIntro() {
   if (audioContext && !introGain) {
     introGain = audioContext.createGain();
-    audioContext.createMediaElementSource(track).connect(introGain).connect(audioContext.destination);
+    vocalGate = audioContext.createGain();
+    audioContext.createMediaElementSource(track).connect(vocalGate).connect(introGain).connect(audioContext.destination);
   }
   if (introGain) introGain.gain.value = .32;
-  else track.volume = .32;
   // Start on the tap, counting back from the chorus by the time left to confetti.
   const paper = introPending && scatter.getAnimations().find(a => a.animationName === 'paper-in');
   const remaining = paper ? Math.max(0, paper.effect.getTiming().delay - paper.currentTime) / 1000 : 0;
   const position = +lines[13].dataset.at - remaining;
-  if (track.paused || Math.abs(track.currentTime - position) > .08) track.currentTime = position;
-  if (!track.paused) return;
+  if (!track.paused) {
+    if (!seekFrame && Math.abs(track.currentTime - position) > .08) track.currentTime = position;
+    return;
+  }
+  stopLead();
+  cueVocal(position);
   track.play().catch(error => {
     if (error.name === 'AbortError') return;
+    stopLead();
     tracks[0].currentTime = 0;
     soundState(false);
   });
@@ -1045,7 +1106,7 @@ soundButton.addEventListener('click', () => {
     return;
   }
   audioContext?.resume();
-  if (introPending) return playIntro();
+  if (introPending || vocalGate?.gain.value === 0) return playIntro();
   if (track.currentTime && !track.ended) {
     track.play().catch(() => soundState(false));
   } else playIntro();
@@ -1092,6 +1153,8 @@ function showLyrics(open) {
   centerLine();
 }
 function startSong() {
+  stopLead();
+  if (vocalGate) vocalGate.gain.cancelScheduledValues(0).value = 1;
   if (introPending || !track.currentTime || track.ended) soundButton.hidden = true;
   soundButton.classList.remove('prompt');
   introPending = false;
