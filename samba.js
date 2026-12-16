@@ -137,7 +137,8 @@ scatter.addEventListener('animationstart', event => {
     soundButton.classList.remove('prompt');
     if (!introMuted && !document.hidden && (!audioContext || audioContext.state === 'running')) playIntro();
     else {
-      if (!track.paused) track.pause();
+      track.pause();
+      track.currentTime = beforeIntro;
       soundState(false);
     }
   }
@@ -593,6 +594,7 @@ function endOpening(event) {
   if (introPending) {
     introPending = false;
     soundButton.classList.remove('prompt');
+    if (track.paused) track.currentTime = beforeIntro;
     soundButton.hidden = track.paused;
   }
   cancelAnimationFrame(castleFrame);
@@ -991,7 +993,7 @@ let currentLine = null;
 
 const soundButton = document.querySelector('.intro-sound');
 const record = song.querySelector('.vinyl');
-let audioContext, introGain, introPending = false, introMuted = false;
+let audioContext, introGain, beforeIntro, introPending = false, introMuted = false;
 
 function soundState(on) {
   soundButton.setAttribute('aria-pressed', String(on));
@@ -1003,6 +1005,9 @@ function prepareIntro() {
   introPending = true;
   soundButton.hidden = false;
   track.preload = 'auto';
+  // Buffer the lead-in before the first tap, even on browsers that load by range.
+  beforeIntro = track.currentTime;
+  track.currentTime = +lines[13].dataset.at - 6;
   // Use a gain node for iOS, where the device owns the media volume.
   if (!audioContext && window.AudioContext && !track.src.startsWith('file:')) {
     audioContext = new AudioContext();
@@ -1036,7 +1041,7 @@ soundButton.addEventListener('click', () => {
   soundState(!introMuted);
   if (introMuted) {
     track.pause();
-    if (introPending) track.currentTime = 0;
+    if (introPending) track.currentTime = beforeIntro;
     return;
   }
   audioContext?.resume();
