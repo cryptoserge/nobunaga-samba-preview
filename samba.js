@@ -995,7 +995,10 @@ const soundButton = document.querySelector('.intro-sound');
 const record = song.querySelector('.vinyl');
 let audioContext, introGain, beforeIntro, introPending = false, introMuted = false;
 
-const leadStart = +lines[13].dataset.at - 6;
+// The 12-second opening mix starts at 74.8s. The first sung "サ" begins near 81s.
+const leadStart = 74.8;
+const sambaCue = 80.94;
+const handoff = 84.45;
 let leadBuffer, leadSource, vocalGate, seekFrame;
 
 function soundState(on) {
@@ -1040,23 +1043,34 @@ function cueVocal(position) {
   if (vocalGate) vocalGate.gain.cancelScheduledValues(0).value = 0;
   else vocal.volume = 0;
   if (vocal.readyState) vocal.currentTime = position;
-  let previous, leadGain;
+  let previous, leadGain, clipStart;
+  let nextCheck = sambaCue + .8, correction = 0;
   function align() {
     if (vocal.paused || track !== vocal) return stopLead();
-    const target = position + (performance.now() - started) / 1000;
+    const target = leadSource ? leadStart + audioContext.currentTime - clipStart
+      : position + (performance.now() - started) / 1000;
     if (!leadSource && leadBuffer && target < leadStart + leadBuffer.duration) {
       leadSource = audioContext.createBufferSource();
       leadSource.buffer = leadBuffer;
       leadGain = audioContext.createGain();
       leadSource.connect(leadGain).connect(introGain);
-      leadSource.start(0, Math.max(0, target - leadStart));
+      const offset = Math.max(0, target - leadStart);
+      clipStart = audioContext.currentTime - offset;
+      leadSource.start(0, offset);
     }
     const t = vocal.currentTime;
     if (vocal.readyState && !vocal.seeking) {
-      if (t < leadStart - .01 || Math.abs(t - target) > .15) {
+      const drift = target - t;
+      // Measure media latency after the chorus starts, while only the mix is audible.
+      if (t < leadStart - .01 || (!leadSource && Math.abs(drift) > .15)) {
         vocal.currentTime = target;
         previous = undefined;
-      } else if (vocal.readyState >= 2 && t > previous + .08) {
+      } else if (leadSource && target >= nextCheck && target < handoff - .75 && Math.abs(drift) > .025) {
+        correction = Math.max(0, Math.min(.45, correction + drift));
+        vocal.currentTime = target + correction;
+        nextCheck = target + .9;
+        previous = undefined;
+      } else if (vocal.readyState >= 2 && t > previous + .08 && target >= (leadSource ? handoff : sambaCue)) {
         if (leadSource) {
           const now = audioContext.currentTime;
           leadGain.gain.setValueAtTime(1, now).linearRampToValueAtTime(0, now + .04);
@@ -1074,6 +1088,8 @@ function cueVocal(position) {
   seekFrame = requestAnimationFrame(align);
 }
 function playIntro() {
+  // Let the same mix play through the confetti without seeking or restarting.
+  if (!track.paused) return;
   if (audioContext && !introGain) {
     introGain = audioContext.createGain();
     vocalGate = audioContext.createGain();
@@ -1083,11 +1099,7 @@ function playIntro() {
   // Start on the tap, counting back from the chorus by the time left to confetti.
   const paper = introPending && scatter.getAnimations().find(a => a.animationName === 'paper-in');
   const remaining = paper ? Math.max(0, paper.effect.getTiming().delay - paper.currentTime) / 1000 : 0;
-  const position = +lines[13].dataset.at - remaining;
-  if (!track.paused) {
-    if (!seekFrame && Math.abs(track.currentTime - position) > .08) track.currentTime = position;
-    return;
-  }
+  const position = sambaCue - remaining;
   stopLead();
   cueVocal(position);
   track.play().catch(error => {
@@ -1106,7 +1118,8 @@ soundButton.addEventListener('click', () => {
     return;
   }
   audioContext?.resume();
-  if (introPending || vocalGate?.gain.value === 0) return playIntro();
+  if (introPending || (vocalGate?.gain.value === 0 && track.currentTime < sambaCue)) return playIntro();
+  if (vocalGate) vocalGate.gain.cancelScheduledValues(0).value = 1;
   if (track.currentTime && !track.ended) {
     track.play().catch(() => soundState(false));
   } else playIntro();
@@ -1202,6 +1215,11 @@ song.querySelector('.chorus').addEventListener('click', () => {
   startSong();
 });
 progress.addEventListener('input', () => {
+  if (seekFrame) {
+    stopLead();
+    if (vocalGate) vocalGate.gain.cancelScheduledValues(0).value = 1;
+    else track.volume = .32;
+  }
   track.currentTime = +progress.value;
   updateSong();
 });
