@@ -130,7 +130,13 @@ function driftingPaper(g,w,h,t,count,size,gilded) {
 
 let paperFrame, paperVisible=false, launchTime=null;
 scatter.addEventListener('animationstart', event => {
-  if (event.animationName === 'paper-in') launchTime = performance.now() - event.elapsedTime * 1000;
+  if (event.animationName !== 'paper-in' || !stage.classList.contains('opening')) return;
+  launchTime = performance.now() - event.elapsedTime * 1000;
+  if (introPending) {
+    introPending = false;
+    if (!introMuted && !document.hidden && (!audioContext || audioContext.state === 'running')) playIntro();
+    else soundState(false);
+  }
 });
 function paintPaper(now) {
   cancelAnimationFrame(paperFrame);
@@ -580,6 +586,10 @@ function animateCastle(event) {
 
 function endOpening(event) {
   if (event?.type !== 'animationend') launchTime=null;
+  if (introPending) {
+    introPending = false;
+    soundButton.hidden = true;
+  }
   cancelAnimationFrame(castleFrame);
   stage.classList.remove('opening');
 }
@@ -591,6 +601,7 @@ function openStage() {
   if (!(reader || document.documentElement).scrollTop) {
     fitOpening();
     launchTime = null;
+    prepareIntro();
     stage.classList.add('opening');
   }
   playTitle();
@@ -604,10 +615,6 @@ logo.addEventListener('click', openStage);
 stage.querySelector('h1').addEventListener('animationstart', animateCastle);
 stage.querySelector('h1').addEventListener('animationend', endOpening);
 stage.addEventListener('focusin', endOpening);
-if (!location.hash || location.hash === '#top') {
-  if (document.hidden) document.addEventListener('visibilitychange', openStage, { once: true });
-  else openStage();
-}
 motion.addEventListener('change', () => {
   logo.disabled = !motion.matches;
   endOpening();
@@ -977,6 +984,67 @@ const follow = song.querySelector('.follow-song');
 let track = tracks[0];
 let currentLine = null;
 
+const soundButton = document.querySelector('.intro-sound');
+const record = song.querySelector('.vinyl');
+let audioContext, introGain, introPending = false, introMuted = false;
+
+function soundState(on) {
+  soundButton.setAttribute('aria-pressed', String(on));
+  soundButton.title = on ? '音を止める' : '音を出す';
+}
+function prepareIntro() {
+  if (!track.paused || track !== tracks[0]) return;
+  introPending = true;
+  soundButton.hidden = false;
+  track.preload = 'auto';
+  // Use a gain node for iOS, where the device owns the media volume.
+  if (!audioContext && window.AudioContext && !track.src.startsWith('file:')) {
+    audioContext = new AudioContext();
+    audioContext.onstatechange = () => {
+      if (introPending) soundState(!introMuted && audioContext.state === 'running');
+    };
+  }
+  soundState(!introMuted && (!audioContext || audioContext.state === 'running'));
+}
+function playIntro() {
+  if (audioContext && !introGain) {
+    introGain = audioContext.createGain();
+    audioContext.createMediaElementSource(track).connect(introGain).connect(audioContext.destination);
+  }
+  if (introGain) introGain.gain.value = .32;
+  else track.volume = .32;
+  const previous = track.currentTime;
+  track.currentTime = +lines[13].dataset.at;
+  track.play().catch(error => {
+    if (error.name === 'AbortError') return;
+    tracks[0].currentTime = previous;
+    soundState(false);
+  });
+}
+soundButton.addEventListener('click', () => {
+  introMuted = soundButton.getAttribute('aria-pressed') === 'true';
+  soundState(!introMuted);
+  if (introMuted) return track.pause();
+  audioContext?.resume();
+  if (introPending) return;
+  if (track.currentTime && !track.ended) {
+    track.play().catch(() => soundState(false));
+  } else playIntro();
+});
+// One turn every eight seconds, with the audio as the only clock.
+let recordFrame, recordVisible = false;
+function syncRecord() {
+  cancelAnimationFrame(recordFrame);
+  if (!motion.matches) return;
+  record.style.rotate = (track.currentTime % 8) * 45 + 'deg';
+  if (recordVisible && !track.paused) recordFrame = requestAnimationFrame(syncRecord);
+}
+new IntersectionObserver(([entry]) => {
+  recordVisible = entry.isIntersecting;
+  syncRecord();
+}, { root: reader }).observe(record);
+motion.addEventListener('change', syncRecord);
+
 function centerLine() {
   if (lyrics.hidden || !follow.hidden) return;
   const top = currentLine ? currentLine.offsetTop + (currentLine.offsetHeight - lyrics.clientHeight) / 2 : 0;
@@ -1005,6 +1073,13 @@ function showLyrics(open) {
   centerLine();
 }
 function startSong() {
+  if (introPending || !track.currentTime || track.ended) soundButton.hidden = true;
+  introPending = false;
+  audioContext?.resume();
+  if (soundButton.hidden) {
+    if (introGain) introGain.gain.value = 1;
+    else if (tracks[0].volume !== 1) tracks[0].volume = 1;
+  }
   songError.hidden = true;
   track.play().catch(error => {
     if (error.name !== 'AbortError') songError.hidden = false;
@@ -1012,13 +1087,18 @@ function startSong() {
 }
 function updatePlayback() {
   song.classList.toggle('playing', !track.paused);
+  if (!introPending) soundState(!track.paused);
+  if (track.ended) soundButton.hidden = true;
   playSong.setAttribute('aria-label', track.paused ? '再生' : '一時停止');
 }
 tracks.forEach((audio,i) => {
   for (const event of ['play','pause','ended']) audio.addEventListener(event, updatePlayback);
+  for (const event of ['playing','pause','seeked']) audio.addEventListener(event, syncRecord);
   for (const event of ['timeupdate','seeked']) audio.addEventListener(event, updateSong);
   switches[i].addEventListener('click', () => {
     if (audio === track) return;
+    introPending = false;
+    soundButton.hidden = true;
     const resume = !track.paused;
     const time = track.currentTime;
     track.pause();
@@ -1054,3 +1134,8 @@ lyrics.querySelector('a').addEventListener('click', () => {
   if (plan.hidden) planLink.click();
 });
 videoLink.addEventListener('click', () => track.pause());
+
+if (!location.hash || location.hash === '#top') {
+  if (document.hidden) document.addEventListener('visibilitychange', openStage, { once: true });
+  else openStage();
+}

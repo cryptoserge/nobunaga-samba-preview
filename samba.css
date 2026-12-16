@@ -76,6 +76,38 @@ main { overflow: clip }
   width: 56px; height: 56px; border-radius: 50%;
   background: var(--paper); color: var(--ink); box-shadow: 0 3px 0 #0e18481a;
 }
+.sound-notice { display: none }
+.opening .sound-notice {
+  position: absolute; z-index: 7; top: calc(var(--scene) * .82); left: 50%; translate: -50% -50%;
+  display: flex; align-items: center; gap: .55em; padding: .45em 1.1em; white-space: nowrap;
+  background: var(--ink); color: white; border-radius: 2em; font-size: clamp(14px, 1.3vw, 19px);
+  font-weight: 800; letter-spacing: .025em; pointer-events: none; animation: sound-notice 2.5s both;
+}
+.sound-notice:before { content: "♪"; font: bold 1.35em/1 sans-serif; color: var(--sun) }
+@keyframes sound-notice {
+  0%,100% { opacity: 0; transform: translateY(7px) }
+  9%,84% { opacity: 1; transform: translateY(0) }
+}
+.intro-sound {
+  position:fixed; top:23px; right:calc(2.4% + 66px); z-index:12;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  height:46px; min-width:46px; border:2px solid var(--paper); border-radius:30px;
+  background:var(--ink); color:white; font-size:13px; font-weight:800; box-shadow:0 3px 0 #0e18481a;
+}
+.intro-sound svg { width:21px; height:21px }
+.intro-sound[aria-pressed=false] { padding-inline:12px }
+.intro-sound[aria-pressed=false] .loud,.intro-sound[aria-pressed=true] :is(.quiet,span) { display:none }
+@media (min-width:1021px) {
+  .mast:has(+ .intro-sound:not([hidden])) { padding-right:calc(2.4% + 190px) }
+  .mast:has(+ .intro-sound:not([hidden])) nav { gap:1.6vw }
+}
+@media (max-width:700px) {
+  .intro-sound { top:11px; right:68px }
+}
+@media (max-width:365px) {
+  .intro-sound[aria-pressed=false] { padding-inline:0 }
+  .intro-sound span { display:none }
+}
 .menu-toggle i { width: 23px; height: 3px; border-radius: 8px; background: currentColor; transition: transform .3s, opacity .2s }
 .menu-toggle[aria-expanded=true] i:first-child { transform: translateY(8px) rotate(45deg) }
 .menu-toggle[aria-expanded=true] i:nth-child(2) { opacity: 0 }
@@ -835,10 +867,7 @@ footer .edge { width: 100%; left: 0; transform: none }
   background:repeating-radial-gradient(transparent 0 2px,#fff1 2.5px 3px),
     conic-gradient(from 20deg,#080e24,#303e62 12%,#080e24 21% 30%,#435278 38%,#080e24 45% 52%,#394665 62%,#080e24 70% 78%,#526080 87%,#080e24 96%);
   border:5px solid #080e24; box-shadow:0 0 0 2px #182443,inset 0 0 0 2px #697392;
-  animation:spin-record 8s linear infinite paused;
 }
-#song.playing .vinyl { animation-play-state:running }
-@keyframes spin-record { to { transform:rotate(360deg) } }
 .vinyl:before,.vinyl:after { content:""; position:absolute; border-radius:50% }
 .vinyl:before { inset:29%; background:var(--red); border:2px solid var(--paper); box-shadow:0 0 0 5px var(--red),0 0 0 12px #090f22 }
 .vinyl:after { inset:48%; background:var(--sun); border:2px solid #151930 }
@@ -898,4 +927,3 @@ footer .edge { width: 100%; left: 0; transform: none }
   .song-credits { margin-top:1em; flex-direction:column }
   #lyrics { font-size:clamp(14px,4.3cqw,18px) }
 }
-@media (prefers-reduced-motion:reduce) { .vinyl { animation:none } }

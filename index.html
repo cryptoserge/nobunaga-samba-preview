@@ -9,8 +9,8 @@
 <meta name="description" content="安土と近江を、歌って踊って。信長サンバの振り付け、出演予定と記録、1,000人踊りの参加人数をご紹介します。">
 <link rel="preload" as="image" href="assets/tenshu-sashizu.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/azuchi-floors.webp" fetchpriority="high">
-<link rel="stylesheet" href="samba.css?v=plan26">
-<script src="samba.js?v=plan26" defer></script>
+<link rel="stylesheet" href="samba.css?v=sound29">
+<script src="samba.js?v=sound29" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">本文へ</a>
@@ -46,6 +46,14 @@
       <a href="#cast">演者紹介</a><a href="#contact">お問い合わせ</a>
     </nav>
   </header>
+  <button type="button" class="intro-sound" hidden aria-pressed="false" aria-label="オープニングの音声">
+    <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round">
+      <path d="M2 9h4l6-5v16l-6-5H2Z" fill="currentColor" stroke-linejoin="round"/>
+      <path class="loud" d="M16 8q4 4 0 8M19 5q7 7 0 14"/>
+      <path class="quiet" d="m16 9 6 6m0-6-6 6"/>
+    </svg>
+    <span>音を出す</span>
+  </button>
   <button type="button" class="menu-toggle" aria-label="メニュー" aria-controls="site-menu" aria-expanded="false"><i></i><i></i><i></i></button>
   <nav id="site-menu" aria-label="ページ内メニュー" hidden>
     <a href="#top">トップ</a><a href="#about">信長サンバって何？</a><a href="#song">楽曲・歌詞</a><a href="#next">次の出演予定</a><a href="#goal">1,000人踊り</a>
@@ -56,6 +64,7 @@
     <section class="hero" aria-labelledby="title">
       <div class="proscenium">
       <div class="stage">
+        <p class="sound-notice">このサイトは音声が流れます</p>
         <div class="confetti" aria-hidden="true"></div>
         <div class="foldout" aria-hidden="true"><i></i><i></i><i></i></div>
         <img hidden class="floor-map" src="assets/azuchi-floors.webp" alt="">
