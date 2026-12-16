@@ -849,9 +849,11 @@ const viewer = document.querySelector('#photo-viewer');
 for (const button of document.querySelectorAll('.enlarge')) {
   button.addEventListener('click', () => {
     const picture = button.querySelector('img');
+    viewer.querySelector('.viewer-picture').classList.toggle('plan-sheet', picture === planImage);
+    viewer.setAttribute('aria-label', picture === planImage ? '安土城天主の一階平面図' : '拡大写真');
     viewer.querySelector('img').src = picture.src;
     viewer.querySelector('img').alt = picture.alt;
-    viewer.querySelector('p').textContent = button.parentElement.querySelector('figcaption')?.textContent || picture.alt;
+    viewer.querySelector('p').textContent = button.parentElement.querySelector('figcaption')?.innerText || picture.alt;
     viewer.showModal();
   });
 }

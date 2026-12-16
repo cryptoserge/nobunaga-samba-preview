@@ -600,7 +600,17 @@ details[open]>summary:after { transform: rotate(45deg) }
 .model figcaption { font-size: 12px; margin-top: 1.6em }
 .section-view,.drawing button { display: block; margin: auto; width: 91%; height: auto; aspect-ratio: 500 / 510; color: #061a43 }
 .section-view { overflow: visible; --tiles: url(#blue-tile); --stones: url(#blue-masonry); filter: drop-shadow(2px 2px white) drop-shadow(-2px -2px white) }
-.drawing img { height: 100%; width: auto; max-width: 100%; margin: auto; rotate: -4deg }
+.plan-sheet { display: block; position: relative; margin: auto; aspect-ratio: 646 / 740; container-type: inline-size }
+.drawing .plan-sheet { width: 89.04%; rotate: -4deg }
+.plan-sheet:after {
+  content: ""; position: absolute; left: 31.3%; top: 42.9%; width: 28.4%; height: 16%;
+  box-sizing: border-box; border: clamp(3px, 1.1cqw, 6px) solid #df2015;
+  background: #f52c1010; pointer-events: none;
+}
+.drawing figcaption { font-size: 14px; line-height: 1.7 }
+.drawing figcaption::first-line,.viewer:has(.plan-sheet) p::first-line { color: var(--sun); font-size: 1.16em; font-weight: 800 }
+.viewer:has(.plan-sheet) p { white-space: pre-line; line-height: 1.65 }
+.viewer .plan-sheet { width: min(100%, 62.85dvh, calc((100dvh - 174px) * 646 / 740)) }
 .floor-tags text { fill: var(--ink); stroke: none; text-anchor: middle; font: 900 28px "Hiragino Sans","Yu Gothic",sans-serif }
 @media (prefers-reduced-motion: no-preference) {
   .mai-fan { transform-origin: -25px -39px; animation: fan-wave 1.6s ease-in-out infinite alternate }
