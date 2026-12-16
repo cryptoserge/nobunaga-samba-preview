@@ -94,9 +94,24 @@ main { overflow: clip }
   height:46px; min-width:46px; border:2px solid var(--paper); border-radius:30px;
   background:var(--ink); color:white; font-size:13px; font-weight:800; box-shadow:0 3px 0 #0e18481a;
 }
+.intro-sound span b { display:none }
+.intro-sound.prompt {
+  top:86svh; left:50%; right:auto; translate:-50% -50%; white-space:nowrap;
+  height:54px; padding-inline:24px; gap:10px; font:400 17px/1 var(--display);
+  background:var(--blue); border:3px solid white; box-shadow:0 5px var(--ink);
+}
+.intro-sound.prompt span, .intro-sound.prompt span b { display:inline; font-weight:400 }
+.intro-sound.prompt .quiet, body:has(.intro-sound.prompt:not([hidden])) .sound-notice { display:none }
+.intro-sound.prompt:after {
+  content:"紙吹雪と一緒にサビが流れます"; position:absolute; top:calc(100% + 11px);
+  color:var(--ink); font:800 13px/1.3 "Hiragino Sans",sans-serif;
+}
+@media (max-height:480px) {
+  .intro-sound.prompt { top:81svh; height:44px; font-size:14px }
+}
 .intro-sound svg { width:21px; height:21px }
-.intro-sound[aria-pressed=false] { padding-inline:12px }
-.intro-sound[aria-pressed=false] .loud,.intro-sound[aria-pressed=true] :is(.quiet,span) { display:none }
+.intro-sound[aria-pressed=false]:not(.prompt) { padding-inline:12px }
+.intro-sound[aria-pressed=false]:not(.prompt) .loud,.intro-sound[aria-pressed=true] :is(.quiet,span) { display:none }
 @media (min-width:1021px) {
   .mast:has(+ .intro-sound:not([hidden])) { padding-right:calc(2.4% + 190px) }
   .mast:has(+ .intro-sound:not([hidden])) nav { gap:1.6vw }
@@ -105,7 +120,7 @@ main { overflow: clip }
   .intro-sound { top:11px; right:68px }
 }
 @media (max-width:365px) {
-  .intro-sound[aria-pressed=false] { padding-inline:0 }
+  .intro-sound[aria-pressed=false]:not(.prompt) { padding-inline:0 }
   .intro-sound span { display:none }
 }
 .menu-toggle i { width: 23px; height: 3px; border-radius: 8px; background: currentColor; transition: transform .3s, opacity .2s }

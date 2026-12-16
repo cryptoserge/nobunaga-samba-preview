@@ -134,8 +134,12 @@ scatter.addEventListener('animationstart', event => {
   launchTime = performance.now() - event.elapsedTime * 1000;
   if (introPending) {
     introPending = false;
+    soundButton.classList.remove('prompt');
     if (!introMuted && !document.hidden && (!audioContext || audioContext.state === 'running')) playIntro();
-    else soundState(false);
+    else {
+      cancelPreroll();
+      soundState(false);
+    }
   }
 });
 function paintPaper(now) {
@@ -588,6 +592,8 @@ function endOpening(event) {
   if (event?.type !== 'animationend') launchTime=null;
   if (introPending) {
     introPending = false;
+    cancelPreroll();
+    soundButton.classList.remove('prompt');
     soundButton.hidden = true;
   }
   cancelAnimationFrame(castleFrame);
@@ -991,6 +997,7 @@ let audioContext, introGain, introPending = false, introMuted = false;
 function soundState(on) {
   soundButton.setAttribute('aria-pressed', String(on));
   soundButton.title = on ? '音を止める' : '音を出す';
+  soundButton.classList.toggle('prompt', introPending && !on && !introMuted);
 }
 function prepareIntro() {
   if (!track.paused || track !== tracks[0]) return;
@@ -1006,27 +1013,48 @@ function prepareIntro() {
   }
   soundState(!introMuted && (!audioContext || audioContext.state === 'running'));
 }
+function cancelPreroll() {
+  if (introGain?.gain.value !== 0) return;
+  track.pause();
+  track.currentTime = 0;
+  introGain.gain.value = .32;
+}
 function playIntro() {
   if (audioContext && !introGain) {
     introGain = audioContext.createGain();
     audioContext.createMediaElementSource(track).connect(introGain).connect(audioContext.destination);
   }
-  if (introGain) introGain.gain.value = .32;
-  else track.volume = .32;
-  const previous = track.currentTime;
-  track.currentTime = +lines[13].dataset.at;
+  // iOS needs play() inside the tap. Run silently up to the paper-in cue.
+  const chorus = +lines[13].dataset.at;
+  if (introPending) {
+    const paper = scatter.getAnimations().find(a => a.animationName === 'paper-in');
+    const remaining = paper ? Math.max(0, paper.effect.getTiming().delay - paper.currentTime) / 1000 : 0;
+    introGain.gain.value = 0;
+    track.currentTime = chorus - remaining;
+  } else {
+    if (track.paused || Math.abs(track.currentTime - chorus) > .08) track.currentTime = chorus;
+    if (introGain) introGain.gain.value = .32;
+    else track.volume = .32;
+  }
+  if (!track.paused) return;
   track.play().catch(error => {
     if (error.name === 'AbortError') return;
-    tracks[0].currentTime = previous;
+    tracks[0].currentTime = 0;
     soundState(false);
   });
 }
 soundButton.addEventListener('click', () => {
   introMuted = soundButton.getAttribute('aria-pressed') === 'true';
   soundState(!introMuted);
-  if (introMuted) return track.pause();
+  if (introMuted) {
+    if (introPending) cancelPreroll();
+    return track.pause();
+  }
   audioContext?.resume();
-  if (introPending) return;
+  if (introPending) {
+    if (audioContext) playIntro();
+    return;
+  }
   if (track.currentTime && !track.ended) {
     track.play().catch(() => soundState(false));
   } else playIntro();
@@ -1074,6 +1102,7 @@ function showLyrics(open) {
 }
 function startSong() {
   if (introPending || !track.currentTime || track.ended) soundButton.hidden = true;
+  soundButton.classList.remove('prompt');
   introPending = false;
   audioContext?.resume();
   if (soundButton.hidden) {
