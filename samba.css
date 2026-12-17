@@ -651,8 +651,6 @@ details[open]>summary:after { transform: rotate(45deg) }
   .mai-fan { transform-origin: -25px -39px; animation: fan-wave 1.6s ease-in-out infinite alternate }
 }
 @keyframes fan-wave { from { transform: rotate(-18deg) } to { transform: rotate(5deg) } }
-.inside { clip-path: inset(0); transition: clip-path .5s }
-.closed .inside { clip-path: inset(0 50%) }
 .plan-link { margin-top: 1em; padding: .6em 1.5em; font: 400 clamp(15px,1.4vw,20px)/1.6 var(--display); border-radius: 3em; background: var(--sun); color: var(--ink) }
 .plan-link:hover { background: var(--blue); color: white }
 .view-controls { display: flex; justify-content: center; gap: .25em; margin-top: 1em; font-size: clamp(13px,1.2vw,17px) }
@@ -682,12 +680,12 @@ footer .wrap { position: relative }
 .encore svg { width: 100%; height: auto; overflow: visible }
 .encore:hover { rotate: 3deg }
 footer .edge { width: 100%; left: 0; transform: none }
-.contact-grid { display: flex; justify-content: space-between; align-items: center; gap: 28px }
+.contact-grid { margin-block: clamp(44px,6vw,90px); scroll-margin-top: 76px; display: flex; justify-content: space-between; align-items: center; gap: 28px }
 .contact-grid h2 { font-size: clamp(24px, 2.5vw, 42px); margin-bottom: 12px }
 .contact-grid p { font-size: 14px; max-width: 35em }
 .contact-button { white-space: nowrap }
 @font-face { font-family: Credits; src: url("assets/dela-credits.woff2") format("woff2"); font-display: swap }
-.credits { margin-top: clamp(44px,6vw,90px); border-block: 1px solid #1a28506e; scroll-margin-top: 76px; container-type: inline-size }
+.credits { border-block: 1px solid #1a28506e; scroll-margin-top: 76px; container-type: inline-size }
 .credits summary { justify-content:center; position:relative; font:400 clamp(16px,2cqw,24px)/1.5 Credits,var(--display) }
 .credits summary:after { position:absolute; right:0 }
 .credit-stage {
@@ -701,8 +699,6 @@ footer .edge { width: 100%; left: 0; transform: none }
 .credit-singer { grid-area:singer }
 .credit-stage img { width:92%; margin:auto }
 .credit-notes { position:absolute; inset:0; width:100%; height:auto; pointer-events:none }
-/* Blend only the yellow backdrop of the selected expression into the footer. */
-.credit-composer img { filter:url(#credit-yellow); clip-path:inset(.7% 5%) }
 .credit-stage figcaption { position:relative }
 .credit-stage figcaption p {
   margin-top:.65em; font:700 clamp(12px,1.48cqw,17px)/1.7 "Hiragino Sans","Yu Gothic",sans-serif;
@@ -734,7 +730,7 @@ footer .edge { width: 100%; left: 0; transform: none }
   .credit-stage figcaption span { font-size:max(12px,.8em) }
   .credit-team { margin-top:8px; font-size:clamp(12px,3.85cqw,16px) }
 }
-.footer-line { display: flex; justify-content: space-between; align-items: center; line-height: 1.5; font-size: 13px; gap: 15px; padding-top: 20px }
+.footer-line { border-top: 1px solid #1a28506e; display: flex; justify-content: space-between; align-items: center; line-height: 1.5; font-size: 13px; gap: 15px; padding-top: 20px }
 .viewer { width: min(94%, 1000px); border: 0; padding: 0; background: transparent; color: white; overflow: visible }
 .viewer::backdrop { background: #080d29ee }
 .viewer form { text-align: right }

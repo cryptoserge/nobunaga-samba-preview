@@ -827,20 +827,18 @@ photos.forEach(({ button, event }, index) => {
   });
 });
 const tour = document.querySelector('.model');
-const cutaway = tour.querySelector('.cutaway');
-const views = [tour.querySelector('.drawing'), cutaway, cutaway, tour.querySelector('.look-up')];
+const views = [tour.querySelector('.drawing'), tour.querySelector('.cutaway'), tour.querySelector('.look-up')];
 const viewButtons = tour.querySelectorAll('[aria-pressed]');
 const tourToggle = tour.querySelector('.tour-toggle');
 let viewIndex = 0, tourVisible = false, tourTimer;
 function scheduleTour() {
   clearTimeout(tourTimer);
   if (!tourVisible || document.hidden || tourToggle.classList.contains('paused')) return;
-  tourTimer = setTimeout(() => showView((viewIndex + 1) % views.length), [5000, 3000, 4000, 6000][viewIndex]);
+  tourTimer = setTimeout(() => showView((viewIndex + 1) % views.length), [5000, 5000, 6000][viewIndex]);
 }
 function showView(index) {
   viewIndex = index;
   for (const figure of tour.querySelectorAll('figure')) figure.inert = figure !== views[index];
-  if (views[index] === cutaway) cutaway.classList.toggle('closed', index === 1);
   viewButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
   scheduleTour();
 }
