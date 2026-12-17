@@ -694,6 +694,10 @@ footer .edge { width: 100%; left: 0; transform: none }
 /* Blend only the yellow backdrop of the selected expression into the footer. */
 .credit-composer img { filter:url(#credit-yellow); clip-path:inset(.7% 5%) }
 .credit-stage figcaption { position:relative }
+.credit-stage figcaption p {
+  margin-top:.65em; font:700 clamp(12px,1.48cqw,17px)/1.7 "Hiragino Sans","Yu Gothic",sans-serif;
+  white-space:normal; line-break:strict; hanging-punctuation:first allow-end;
+}
 .credit-stage figcaption span {
   display:block; width:fit-content; margin:-.35em auto .55em; padding:.35em 1em .43em; rotate:-4deg;
   background:var(--blue); color:white; box-shadow:.18em .18em var(--ink); font:800 .72em/1.35 "Hiragino Sans","Yu Gothic",sans-serif;
@@ -713,6 +717,7 @@ footer .edge { width: 100%; left: 0; transform: none }
   }
   .encore { width:83%; margin:0 auto 6px }
   .credit-stage figure { font-size:min(4.65cqw,22px) }
+  .credit-stage figcaption p { font-size:clamp(11px,3.65cqw,16px); letter-spacing:-.03em; hanging-punctuation:none }
   .credit-stage img { width:100% }
   .credit-stage figcaption span { font-size:max(12px,.8em) }
   .credit-team { margin-top:8px; font-size:clamp(12px,3.85cqw,16px) }
