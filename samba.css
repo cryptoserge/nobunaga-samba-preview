@@ -704,6 +704,7 @@ footer .edge { width: 100%; left: 0; transform: none }
   margin-top:.65em; font:700 clamp(12px,1.48cqw,17px)/1.7 "Hiragino Sans","Yu Gothic",sans-serif;
   white-space:normal; line-break:strict; hanging-punctuation:first allow-end;
 }
+@media (min-width:520px) { .credit-composer .mobile-break { display:none } }
 .credit-composer ruby { ruby-align:center; letter-spacing:.2em; font-weight:800 }
 .credit-composer rt { font-size:.6em; letter-spacing:0 }
 .credit-stage figcaption span {
