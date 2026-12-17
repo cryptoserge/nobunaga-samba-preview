@@ -342,7 +342,7 @@ main { overflow: clip }
 .tally { display: flex; width: fit-content; margin: auto; justify-content: center; align-items: center; background: var(--paper); color: var(--ink); font-weight: 800; box-shadow: 5px 5px var(--ink) }
 .tally span { line-height: 1.4; margin: .6em 0; padding: 0 1.5em; border-right: 2px dashed }
 .tally strong { font: 400 clamp(28px, 3.4vw, 54px)/1.4 var(--display); letter-spacing: .04em; padding: .1em .72em .23em; color: var(--blue); white-space: nowrap }
-.goal .wrap>small { display: block; margin-top: 10px; font-size: clamp(11px, 2.9vw, 14px) }
+.goal .line-link { margin-top: 10px }
 .tally strong small { font: 800 .66em/1 "Hiragino Sans","Yu Gothic",sans-serif; margin-right: .15em }
 #meter { display: block; margin: 20px auto 0; width: min(360px, 85%); accent-color: var(--sun) }
 .line-link { display: inline-flex; position: relative; gap: 10px; padding-block: 11px; font-weight: 800; font-size: 15px }
@@ -350,7 +350,7 @@ main { overflow: clip }
 .goal .line-link svg { transform: rotate(90deg) }
 @media (max-width: 530px) {
   .goal .wrap { padding-bottom: 8px }
-  .goal .tally, .goal .wrap>small, .goal .line-link { translate: -6vw 0 }
+  .goal .tally, .goal .line-link { translate: -6vw 0 }
   .goal .tally { max-width: 79%; margin: auto; font-size: 12px }
   .tally span { padding: 0 .8em; white-space: nowrap }
   .tally strong { padding-inline: .45em; font-size: 6vw }
