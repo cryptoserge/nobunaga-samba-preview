@@ -548,7 +548,7 @@ main { overflow: clip }
 .album-nav button:hover { background: var(--sun) }
 .album-nav button:first-child svg { transform: rotate(180deg) }
 .log>p { font: 400 22px var(--display); color: var(--sun); padding-bottom: 17px }
-.event, .faq details, .credits { border-top: 1px solid #ffffff69 }
+.event, .faq details { border-top: 1px solid #ffffff69 }
 .event:last-child { border-bottom: 1px solid #ffffff69 }
 .event summary {
   display: grid; grid-template-columns: 3.3em 1fr auto 24px;
@@ -663,12 +663,12 @@ details[open]>summary:after { transform: rotate(45deg) }
 .faq details:last-child { border-bottom: 1px solid #13204a47 }
 .faq summary, .credits summary { padding: 20px 0; display: flex; align-items: center; gap: 16px; font-weight: 800 }
 .faq summary:before { content: "Q"; font: 22px var(--display); color: var(--red) }
-.faq summary:after, .credits summary:after { margin-left: auto }
-.faq details p,.credits p { font-size: 15px; padding-bottom: 20px }
+.faq summary:after { margin-left: auto }
+.faq details p { font-size: 15px; padding-bottom: 20px }
 .faq details a, .credits a { text-decoration: underline; color: var(--blue) }
 footer { --surface: var(--sun); padding: var(--gap) 0 25px; overflow: clip; overflow-clip-margin: var(--edge) }
 footer .wrap { position: relative }
-.encore { display: block; width: min(68%,570px); margin: 5vw auto; rotate: -4deg; transition: rotate .25s }
+.encore { display: block; rotate: -4deg; transition: rotate .25s }
 .encore svg { width: 100%; height: auto; overflow: visible }
 .encore:hover { rotate: 3deg }
 footer .edge { width: 100%; left: 0; transform: none }
@@ -676,7 +676,47 @@ footer .edge { width: 100%; left: 0; transform: none }
 .contact-grid h2 { font-size: clamp(24px, 2.5vw, 42px); margin-bottom: 12px }
 .contact-grid p { font-size: 14px; max-width: 35em }
 .contact-button { white-space: nowrap }
-.credits { border-block: 1px solid #1a28506e; margin-top: 44px; font-size: 13px }
+@font-face { font-family: Credits; src: url("assets/dela-credits.woff2") format("woff2"); font-display: swap }
+.credits { margin-top: clamp(44px,6vw,90px); border-block: 1px solid #1a28506e; scroll-margin-top: 76px; container-type: inline-size }
+.credits summary { justify-content:center; position:relative; font:400 clamp(16px,2cqw,24px)/1.5 Credits,var(--display) }
+.credits summary:after { position:absolute; right:0 }
+.credit-stage {
+  display:grid; grid-template-columns:26% 48% 26%; align-items:center;
+  grid-template-areas:"composer logo singer" "composer team singer";
+  text-align:center; margin:1.5cqw auto 4cqw;
+}
+.encore { grid-area:logo; align-self:end; width:94%; margin:0 auto 4cqw }
+.credit-stage figure { position:relative; margin:0; font:400 2.3cqw/1.5 Credits,var(--display); white-space:nowrap }
+.credit-composer { grid-area:composer }
+.credit-singer { grid-area:singer }
+.credit-stage img { width:92%; margin:auto }
+.credit-notes { position:absolute; inset:0; width:100%; height:auto; pointer-events:none }
+/* Blend only the yellow backdrop of the selected expression into the footer. */
+.credit-composer img { filter:url(#credit-yellow); clip-path:inset(.7% 5%) }
+.credit-stage figcaption { position:relative }
+.credit-stage figcaption span {
+  display:block; width:fit-content; margin:-.35em auto .55em; padding:.35em 1em .43em; rotate:-4deg;
+  background:var(--blue); color:white; box-shadow:.18em .18em var(--ink); font:800 .72em/1.35 "Hiragino Sans","Yu Gothic",sans-serif;
+}
+.credit-singer figcaption span { background:#cc301a; rotate:4deg }
+.credit-team {
+  grid-area:team; align-self:start; display:grid; grid-template-columns:auto 1fr; align-items:center;
+  justify-self:center; gap:.65em 1em; text-align:left; font-size:clamp(13px,1.48cqw,17px); margin:0; line-height:1.55;
+}
+.credit-team dt { color:var(--blue); text-align:center; font-weight:800 }
+.credit-team dd { margin:0; font-weight:800 }
+.credits .credit-team a { text-underline-offset:.2em; text-decoration-thickness:2px; color:inherit }
+@media (max-width:800px) {
+  .credit-stage {
+    width:min(100%,480px); grid-template-columns:1fr 1fr; grid-template-areas:"logo logo" "composer singer" "team team";
+    row-gap:22px; margin:14px auto 32px;
+  }
+  .encore { width:83%; margin:0 auto 6px }
+  .credit-stage figure { font-size:min(4.65cqw,22px) }
+  .credit-stage img { width:100% }
+  .credit-stage figcaption span { font-size:max(12px,.8em) }
+  .credit-team { margin-top:8px; font-size:clamp(12px,3.85cqw,16px) }
+}
 .footer-line { display: flex; justify-content: space-between; align-items: center; line-height: 1.5; font-size: 13px; gap: 15px; padding-top: 20px }
 .viewer { width: min(94%, 1000px); border: 0; padding: 0; background: transparent; color: white; overflow: visible }
 .viewer::backdrop { background: #080d29ee }
@@ -754,7 +794,6 @@ footer .edge { width: 100%; left: 0; transform: none }
   .faq summary { padding: 18px 0; font-size: 14px; gap: 10px; line-height: 1.6 }
   .faq details p { font-size: 14px }
   .contact-grid h2 { font-size: 5.7vw }
-  .encore { margin: 42px auto; width: 90% }
   .footer-line { font-size: 11px }
 }
 
