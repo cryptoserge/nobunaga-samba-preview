@@ -686,7 +686,7 @@ footer .edge { width: 100%; left: 0; transform: none }
   text-align:center; margin:1.5cqw auto 4cqw;
 }
 .encore { grid-area:logo; align-self:end; width:94%; margin:0 auto 4cqw }
-.credit-stage figure { position:relative; margin:0; font:400 2.3cqw/1.5 Credits,var(--display); white-space:nowrap }
+.credit-stage figure { align-self:start; position:relative; margin:0; font:400 2.3cqw/1.5 Credits,var(--display); white-space:nowrap }
 .credit-composer { grid-area:composer }
 .credit-singer { grid-area:singer }
 .credit-stage img { width:92%; margin:auto }
@@ -698,6 +698,8 @@ footer .edge { width: 100%; left: 0; transform: none }
   margin-top:.65em; font:700 clamp(12px,1.48cqw,17px)/1.7 "Hiragino Sans","Yu Gothic",sans-serif;
   white-space:normal; line-break:strict; hanging-punctuation:first allow-end;
 }
+.credit-composer ruby { ruby-align:center; letter-spacing:.2em; font-weight:800 }
+.credit-composer rt { font-size:.6em; letter-spacing:0 }
 .credit-stage figcaption span {
   display:block; width:fit-content; margin:-.35em auto .55em; padding:.35em 1em .43em; rotate:-4deg;
   background:var(--blue); color:white; box-shadow:.18em .18em var(--ink); font:800 .72em/1.35 "Hiragino Sans","Yu Gothic",sans-serif;
