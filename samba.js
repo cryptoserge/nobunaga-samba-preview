@@ -8,12 +8,14 @@ for (const row of document.querySelectorAll('.events .event')) {
   for (const session of sessions) {
     if (!/^(0|[1-9]\d*)$/.test(session.dataset.count)) continue;
     const count = Number(session.dataset.count);
-    if (session !== row) session.textContent = count.toLocaleString('ja-JP') + '人';
+    if (session !== row) session.textContent = '約' + count.toLocaleString('ja-JP') + '人';
     subtotal += count;
     counted++;
   }
   if (counted) {
-    row.querySelector('.participants').textContent = subtotal.toLocaleString('ja-JP') + (counted < sessions.length ? '人以上' : '人参加');
+    const people = subtotal.toLocaleString('ja-JP') + '人';
+    const estimate = counted === sessions.length && !row.hasAttribute('data-reported');
+    row.querySelector('.participants').textContent = (estimate ? '約' : '') + people + (counted < sessions.length ? '以上' : '');
   }
   if (row.querySelector('time').dateTime <= '2027-03-31') {
     eligible += sessions.length;
@@ -22,7 +24,8 @@ for (const row of document.querySelectorAll('.events .event')) {
   }
 }
 if (confirmed) {
-  document.querySelector('#total').textContent = total.toLocaleString('ja-JP') + (confirmed < eligible ? '人以上' : '人');
+  const people = total.toLocaleString('ja-JP') + '人';
+  document.querySelector('#total').innerHTML = confirmed < eligible ? people + '以上' : '<small>約</small>' + people;
   const meter = document.querySelector('#meter');
   meter.value = Math.min(1000, total);
   meter.hidden = false;
