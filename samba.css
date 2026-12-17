@@ -48,7 +48,7 @@ img { display: block; width: 100%; height: auto }
   pointer-events: none;
 }
 main { overflow: clip }
-.mast, .mast nav, .anniversary, .button, .line-link, .album-nav, .lesson-actions, .contact-button {
+.mast, .mast nav, .presenter, .button, .line-link, .album-nav, .lesson-actions, .contact-button {
   display: flex;
   align-items: center;
 }
@@ -59,9 +59,12 @@ main { overflow: clip }
   justify-content: space-between;
   padding: 23px max(9%, 104px) 0 4%;
 }
-.anniversary { gap: 10px; font: 400 clamp(17px, 1.6vw, 26px)/1 var(--display); letter-spacing: -.05em }
-.bloom { color: #e63217; font: 44px/1 sans-serif; display: inline-block; transition: transform .5s }
-.anniversary:hover .bloom { transform: rotate(144deg) }
+.presenter { gap: .48em; font: 400 clamp(16px, 1.38vw, 23px)/1.18 Festival,var(--display); letter-spacing: .025em; white-space: nowrap }
+.presenter small { display: flex; align-items: center; gap: .65em; margin-top: .45em; font: 900 max(10px, .59em)/1 Arial,sans-serif; letter-spacing: .34em }
+.presenter small:before, .presenter small:after { content: ""; flex: 1; height: 2px; background: currentColor }
+.presenter small:after { margin-left: -.34em }
+.mokko { color: #e63217; width: 2.48em; height: auto; transition: transform .5s }
+.presenter:hover .mokko { transform: rotate(144deg) }
 .mast nav { gap: 2.3vw; font-size: clamp(13px, 1.05vw, 18px); font-weight: 800 }
 .mast nav a { padding-block: 10px; position: relative }
 .mast nav a:after, .line-link:after {
@@ -98,7 +101,7 @@ main { overflow: clip }
 .intro-sound[aria-pressed=false]:not(.prompt) .loud,.intro-sound[aria-pressed=true] :is(.quiet,span) { display:none }
 @media (min-width:1021px) {
   .mast:has(+ .intro-sound:not([hidden])) { padding-right:calc(2.4% + 190px) }
-  .mast:has(+ .intro-sound:not([hidden])) nav { gap:1.6vw }
+  .mast:has(+ .intro-sound:not([hidden])) nav { gap:min(1.6vw, 12vw - 114px) }
 }
 @media (max-width:700px) {
   .intro-sound { top:11px; right:68px }
@@ -387,8 +390,7 @@ main { overflow: clip }
 }
 @media(max-width: 700px) {
   .mast { padding: 15px 18px 0 }
-  .anniversary { font-size: 15px; gap: 6px }
-  .bloom { font-size: 31px }
+  .presenter { font-size: clamp(12px, 7.5vw - 15.5px, 16px); min-height: 38px }
   .menu-toggle { width: 46px; height: 46px; right: 14px; top: 11px; gap: 4px }
   .menu-toggle i { width: 20px }
   .menu-toggle[aria-expanded=true] i:first-child { transform: translateY(7px) rotate(45deg) }
@@ -869,6 +871,12 @@ footer .edge { width: 100%; left: 0; transform: none }
 .about-link { display:inline-flex; align-items:center; gap:1em; font:400 clamp(15px,1.5cqw,21px)/1.4 var(--poster); margin-top:1.3em; border-bottom:3px solid var(--sun); padding-bottom:.3em }
 .about-link svg { rotate:90deg }
 .about a:hover { color:var(--sun); text-decoration:none }
+@media (min-width:761px) {
+  .answer { font-size:clamp(18px,2.28cqw,29px); letter-spacing:.075em; padding-inline:1.3em }
+  .about-copy { margin-top:2.15em; letter-spacing:.055em; line-height:2.1 }
+  .about-copy + .about-copy { margin-top:1.35em }
+  .about-link { margin-top:1.9em; letter-spacing:.05em }
+}
 @media(max-width:760px) {
   .about { padding-top:68px }
   .about-panel { width:91%; box-shadow:4px 5px var(--deep) }
