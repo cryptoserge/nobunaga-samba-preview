@@ -629,9 +629,11 @@ details[open]>summary:after { transform: rotate(45deg) }
 @font-face { font-family: Atrium; src: url("assets/dela-atrium.woff2") format("woff2"); font-display: swap }
 .story h3 { color: var(--sun); font-family: Atrium,var(--display); font-size: clamp(22px,2.4vw,34px); letter-spacing: .015em; margin: 1em 0 .5em }
 .story p:not(.caption) { line-height: 2; font-size: clamp(15px,1.29vw,19px) }
-.model { grid-area: 1/2/3; text-align: center; min-width: 0 }
-.model figure { position: relative }
-.model figcaption { font-size: 12px; margin-top: 1.6em }
+.model { grid-area: 1/2/3; text-align: center; min-width: 0; display: grid; grid-template-columns: 100% }
+.model figure { grid-area: 1/1; position: relative; transition: opacity .45s }
+.model figure[inert] { opacity: 0; pointer-events: none }
+.model figcaption { font-size: 14px; line-height: 1.7; margin-top: 1.6em }
+.look-up button { width: 93%; margin: auto; border: 4px solid var(--paper); box-shadow: 5px 5px var(--sun) }
 .section-view,.drawing button { display: block; margin: auto; width: 91%; height: auto; aspect-ratio: 500 / 510; color: #061a43 }
 .section-view { overflow: visible; --tiles: url(#blue-tile); --stones: url(#blue-masonry); filter: drop-shadow(2px 2px white) drop-shadow(-2px -2px white) }
 .plan-sheet { display: block; position: relative; margin: auto; aspect-ratio: 646 / 740; container-type: inline-size }
@@ -641,8 +643,7 @@ details[open]>summary:after { transform: rotate(45deg) }
   box-sizing: border-box; border: clamp(3px, 1.1cqw, 6px) solid #df2015;
   background: #f52c1010; pointer-events: none;
 }
-.drawing figcaption { font-size: 14px; line-height: 1.7 }
-.drawing figcaption::first-line,.viewer:has(.plan-sheet) p::first-line { color: var(--sun); font-size: 1.16em; font-weight: 800 }
+.model figcaption::first-line,.viewer:has(.plan-sheet) p::first-line { color: var(--sun); font-size: 1.16em; font-weight: 800 }
 .viewer:has(.plan-sheet) p { white-space: pre-line; line-height: 1.65 }
 .viewer .plan-sheet { width: min(100%, 62.85dvh, calc((100dvh - 174px) * 646 / 740)) }
 .floor-tags text { fill: var(--ink); stroke: none; text-anchor: middle; font: 900 28px "Hiragino Sans","Yu Gothic",sans-serif }
@@ -652,9 +653,15 @@ details[open]>summary:after { transform: rotate(45deg) }
 @keyframes fan-wave { from { transform: rotate(-18deg) } to { transform: rotate(5deg) } }
 .inside { clip-path: inset(0); transition: clip-path .5s }
 .closed .inside { clip-path: inset(0 50%) }
-.plan-link,.facade { margin-top: 1em; padding: .6em 1.5em; font: 400 clamp(15px,1.4vw,20px)/1.6 var(--display); border-radius: 3em; background: var(--sun); color: var(--ink) }
-.facade { color: var(--ink); background: white }
-.plan-link:hover,.facade:hover { background: var(--blue); color: white }
+.plan-link { margin-top: 1em; padding: .6em 1.5em; font: 400 clamp(15px,1.4vw,20px)/1.6 var(--display); border-radius: 3em; background: var(--sun); color: var(--ink) }
+.plan-link:hover { background: var(--blue); color: white }
+.view-controls { display: flex; justify-content: center; gap: .25em; margin-top: 1em; font-size: clamp(13px,1.2vw,17px) }
+.view-controls button { padding: 0 .68em; min-height: 44px; border-radius: 2em; font-weight: 800; white-space: nowrap }
+.view-controls button:not([aria-pressed=true]):hover { background: var(--blue) }
+.view-controls [aria-pressed=true] { color: var(--ink); background: var(--sun) }
+.tour-toggle { display: grid; place-items: center; width: 44px; border: 2px solid white }
+.tour-toggle:before { content: ""; width: 5px; height: 14px; border-inline: 4px solid }
+.tour-toggle.paused:before { width: 0; height: 0; border: 8px solid transparent; border-left: 12px solid; border-right: 0; margin-left: 3px }
 .faq { display: grid; grid-template-columns: 34% 1fr; column-gap: 5%; padding: var(--gap) 0 calc(var(--gap) + var(--edge)) }
 .faq-title { grid-row: 1/8; align-self: center; color: var(--blue); rotate: -5deg; text-shadow: .12em .16em var(--sun) }
 .faq-title:before { content: "Q&A"; font: 400 clamp(44px,7vw,120px)/1.1 var(--display); letter-spacing: -.07em; color: var(--ink); text-shadow: .04em .06em var(--sun) }

@@ -826,20 +826,48 @@ photos.forEach(({ button, event }, index) => {
     if (event.open && photoIndex !== index) showPhoto(index);
   });
 });
-const plan = document.querySelector('.drawing');
-const cutaway = document.querySelector('.cutaway');
-const planLink = document.querySelector('.plan-link');
-const facade = document.querySelector('.facade');
-planLink.addEventListener('click', () => {
-  plan.hidden = !plan.hidden;
-  cutaway.hidden = facade.hidden = !plan.hidden;
-  planLink.setAttribute('aria-pressed', String(!plan.hidden));
-  planLink.textContent = plan.hidden ? '天守指図を開く' : 'お城に戻る';
+const tour = document.querySelector('.model');
+const cutaway = tour.querySelector('.cutaway');
+const views = [tour.querySelector('.drawing'), cutaway, cutaway, tour.querySelector('.look-up')];
+const viewButtons = tour.querySelectorAll('[aria-pressed]');
+const tourToggle = tour.querySelector('.tour-toggle');
+let viewIndex = 0, tourVisible = false, tourTimer;
+function scheduleTour() {
+  clearTimeout(tourTimer);
+  if (!tourVisible || document.hidden || tourToggle.classList.contains('paused')) return;
+  tourTimer = setTimeout(() => showView((viewIndex + 1) % views.length), [5000, 3000, 4000, 6000][viewIndex]);
+}
+function showView(index) {
+  viewIndex = index;
+  for (const figure of tour.querySelectorAll('figure')) figure.inert = figure !== views[index];
+  if (views[index] === cutaway) cutaway.classList.toggle('closed', index === 1);
+  viewButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+  scheduleTour();
+}
+function pauseTour(paused) {
+  tourToggle.classList.toggle('paused', paused);
+  tourToggle.setAttribute('aria-label', paused ? '自動切り替えを再生' : '自動切り替えを停止');
+  scheduleTour();
+}
+function selectView(index) {
+  pauseTour(true);
+  showView(index);
+}
+viewButtons.forEach((button, i) => button.addEventListener('click', () => selectView(i)));
+tourToggle.addEventListener('click', () => pauseTour(!tourToggle.classList.contains('paused')));
+tour.addEventListener('focusin', event => {
+  if (event.target.closest('figure')) pauseTour(true);
 });
-facade.addEventListener('click', () => {
-  const open = cutaway.classList.toggle('closed');
-  facade.setAttribute('aria-pressed', String(!open));
-  facade.textContent = open ? '吹抜けを見る' : '外観を見る';
+pauseTour(!motion.matches);
+motion.addEventListener('change', () => pauseTour(!motion.matches));
+document.addEventListener('visibilitychange', scheduleTour);
+new IntersectionObserver(([entry]) => {
+  tourVisible = entry.intersectionRatio >= .4;
+  scheduleTour();
+}, { root: reader, threshold: .4 }).observe(tour);
+document.querySelector('.plan-link').addEventListener('click', () => {
+  selectView(0);
+  planImage.closest('button').click();
 });
 const videoDialog = document.querySelector('#lesson-video');
 const videoLink = dance.querySelector('.lesson-actions a');
@@ -863,6 +891,7 @@ const viewer = document.querySelector('#photo-viewer');
 for (const button of document.querySelectorAll('.enlarge')) {
   button.addEventListener('click', () => {
     const picture = button.querySelector('img');
+    if (tour.contains(button)) pauseTour(true);
     viewer.querySelector('.viewer-picture').classList.toggle('plan-sheet', picture === planImage);
     viewer.setAttribute('aria-label', picture === planImage ? '安土城天主の一階平面図' : '拡大写真');
     viewer.querySelector('img').src = picture.src;
@@ -1231,9 +1260,7 @@ follow.addEventListener('click', () => {
   follow.hidden = true;
   centerLine();
 });
-lyrics.querySelector('a').addEventListener('click', () => {
-  if (plan.hidden) planLink.click();
-});
+lyrics.querySelector('a').addEventListener('click', () => selectView(0));
 videoLink.addEventListener('click', () => track.pause());
 
 if (!location.hash || location.hash === '#top') {
