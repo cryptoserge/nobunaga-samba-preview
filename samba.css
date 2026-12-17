@@ -871,12 +871,6 @@ footer .edge { width: 100%; left: 0; transform: none }
 .about-link { display:inline-flex; align-items:center; gap:1em; font:400 clamp(15px,1.5cqw,21px)/1.4 var(--poster); margin-top:1.3em; border-bottom:3px solid var(--sun); padding-bottom:.3em }
 .about-link svg { rotate:90deg }
 .about a:hover { color:var(--sun); text-decoration:none }
-@media (min-width:761px) {
-  .answer { font-size:clamp(18px,2.28cqw,29px); letter-spacing:.075em; padding-inline:1.3em }
-  .about-copy { margin-top:2.15em; letter-spacing:.055em; line-height:2.1 }
-  .about-copy + .about-copy { margin-top:1.35em }
-  .about-link { margin-top:1.9em; letter-spacing:.05em }
-}
 @media(max-width:760px) {
   .about { padding-top:68px }
   .about-panel { width:91%; box-shadow:4px 5px var(--deep) }
