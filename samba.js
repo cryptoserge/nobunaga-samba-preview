@@ -1262,7 +1262,9 @@ follow.addEventListener('click', () => {
   centerLine();
 });
 lyrics.querySelector('a').addEventListener('click', () => selectView(0));
-videoLink.addEventListener('click', () => track.pause());
+for (const link of [videoLink, ...document.querySelectorAll('.event-video')]) {
+  link.addEventListener('click', () => track.pause());
+}
 
 if (!location.hash || location.hash === '#top') {
   if (document.hidden) document.addEventListener('visibilitychange', openStage, { once: true });
