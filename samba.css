@@ -481,16 +481,24 @@ main { overflow: clip }
 .poses button:nth-child(1) i { background-image:url("assets/lesson-right.webp") }
 .poses button:nth-child(2) i { background-image:url("assets/lesson-left.webp") }
 .poses button:nth-child(3) i { background-image:url("assets/lesson-clap1.webp") }
-.poses button:nth-child(4) i { background-image:url("assets/lesson-front.webp") }
+.poses button:nth-child(4) i:empty { background-image:url("assets/lesson-front.webp") }
 .poses button:nth-child(5) i:empty { background-image:url("assets/lesson-over.webp") }
 .poses button:nth-child(6) i:empty { background-image:url("assets/lesson-twice.webp") }
 .gesture { position:relative; aspect-ratio:1 }
-.gesture:before {
+.gesture:before, .gesture:after {
   content:""; position:absolute; inset:0;
-  background: url("assets/lesson-front.webp") 97.85% 5.25% / 685.714% 385.714% no-repeat;
-  clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 76%,40% 76%,41% 65%,42% 58%,42% 46%,45% 41%,45% 40%,0 40%);
+  background:97.85% 5.25% / 685.714% 385.714% no-repeat;
 }
-.gesture svg { position:absolute; inset:0; width:100%; height:100% }
+.gesture:before { background-image:url("assets/lesson-front.webp"); clip-path:inset(0 0 59% 0) }
+.gesture:after { background-image:url("assets/lesson-clap1.webp"); clip-path:polygon(37% 60%,56% 60%,64% 76%,100% 76%,100% 100%,0 100%,0 76%,31% 76%); left:1%; right:-1% }
+.gesture svg { position:absolute; inset:0; width:100%; height:100%; z-index:1 }
+/* Mirror the sleeve and hand on the hip from the opening pose. */
+.hip-arm {
+  position:absolute; inset:0; z-index:2;
+  background:url("assets/lesson-right.webp") 97.85% 5.25% / 685.714% 385.714% no-repeat;
+  clip-path:polygon(15% 40%,35% 40%,32% 47%,33% 56%,38% 58%,38% 65%,15% 65%);
+  transform-origin:44.65% 42%;
+}
 .poses button:last-child:after {
   content:""; position:absolute; top:5%; right:4%; width:23%; aspect-ratio:1; border-radius:50%;
   background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='white' d='M12 8L25 16L12 24Z'/%3E%3C/svg%3E") center/100% no-repeat;

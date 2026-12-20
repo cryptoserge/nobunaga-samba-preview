@@ -649,9 +649,9 @@ const steps = [
   [2, 550, '胸の前で、トン！'],
   [2, 550, 'もう一度、トン！'],
   [2, 550, '3回目、トン！', 1000],
-  [3, 1100, '右手を胸の前に出して。'],
+  [3, 1100, '右手はグーで胸に。'],
   [4, 1100, '右手に左手を重ねて。'],
-  [5, 1375, '左手をいったん引いて、もう一度前へ！', 2000]
+  [5, 2100, '左手を引いて、重ねて、伸ばす！', 1275]
 ];
 // Mirrored practice view. The right fist stays still while the left hand circles back.
 const leftDemo = document.querySelector('#left-demo');
@@ -663,48 +663,79 @@ function makeArm(root) {
   const shoulder = root.querySelector('.shoulder');
   const sleeve = root.querySelector('.sleeve');
   const arm = root.querySelector('.forearm');
-  const palm = root.querySelector('.palm');
-  return (pull, arc = 0) => {
-    const x = 254 - 80 * pull;
-    const y = 235 + 31 * pull + 22 * arc;
-    const elbow = 219 - 68 * pull;
-    const top = 241 + 12 * pull;
-    shoulder.setAttribute('d', `M251 232Q238 229 ${elbow} ${top - 6}L${elbow + 9} ${top + 58}Q237 292 238 272`);
-    sleeve.setAttribute('transform', `translate(${elbow - 219} ${top - 241}) rotate(${-15 * pull} 219 241)`);
-    arm.setAttribute('d', `M${elbow} ${top} Q${elbow - 6} ${top + 12} ${elbow - 3} ${top + 30} L${x - 6} ${y + 10} L${x - 3} ${y - 12}Z`);
-    palm.setAttribute('transform', `translate(${x} ${y}) rotate(${6 * pull + 11 * arc}) scale(${1 - .22 * pull})`);
+  const fist = root.querySelector('.fist');
+  return frame => {
+    const lifting = frame < 12;
+    const t = lifting ? 1 - frame / 11 : (frame - 12) / 15;
+    const u = (1 - Math.cos(Math.PI * t)) / 2;
+    const x = 269 - (lifting ? 68 : 75) * u;
+    const y = 240 + (lifting ? 111 * u - 28 * Math.sin(Math.PI * u) : 31 * u);
+    shoulder.setAttribute('d', `M241 231Q202 227 ${x-45} ${y+4}L${x-32} ${y+55}Q230 306 242 270`);
+    sleeve.setAttribute('transform', `translate(${x-52} ${y+24})`);
+    arm.setAttribute('d', `M${x-50} ${y+8}L${x-51} ${y+33}L${x+8} ${y+12}L${x-5} ${y-10}Z`);
+    fist.setAttribute('transform', `translate(${x} ${y}) scale(.55)`);
   };
 }
-makeArm(poses[4].querySelector('i'))(0);
+makeArm(poses[3].querySelector('i'))(0);
+const rightSleeve = poses[3].querySelector('.right-sleeve');
+const rightArm = poses[3].querySelector('.right-arm');
+const hipArm = document.createElement('span');
+hipArm.className = 'hip-arm';
+poses[3].querySelector('i').append(hipArm);
+function liftRight(t) {
+  const lift = (1 - Math.cos(Math.PI * t)) / 2;
+  const atHip = lift < .2;
+  hipArm.hidden = !atHip;
+  hipArm.style.transform = `rotate(${-35 * lift}deg) scaleX(-1)`;
+  rightSleeve.style.display = rightArm.style.display = atHip ? 'none' : '';
+  rightSleeve.setAttribute('transform', `rotate(${-30 * (1-lift)} 304 232)`);
+  rightArm.setAttribute('transform', `translate(${30 * (1-lift)} ${18 * (1-lift)}) rotate(${-53 * (1-lift)} 320 281)`);
+}
+const stackArm = makeArm(poses[4].querySelector('i'));
 const smallArm = makeArm(poses[5].querySelector('i'));
 const largeArm = makeArm(leftDemo.querySelector('.gesture'));
-smallArm(1);
+function resetArms() {
+  liftRight(motion.matches ? 0 : 1);
+  stackArm(0);
+  smallArm(12);
+}
+resetArms();
 let armFrame;
-function playArm(drawArm, duration) {
+function animateArm(draw, duration, frameAt) {
   cancelAnimationFrame(armFrame);
   const start = performance.now();
   function tick(now) {
-    const t = (now - start) / duration;
-    const phase = Math.min(1, Math.max(0, t < .5 ? (t - .12) / .32 : (.87 - t) / .3));
-    drawArm((1 - Math.cos(Math.PI * phase)) / 2, Math.sin(Math.PI * phase) * (t < .5 ? -.4 : 1));
-    if (drawArm === largeArm) {
-      const label = t < .12 ? '左手を重ねて' : t < .57 ? '左手を引いて…' : 'もう一度、前へ！';
-      if (cue.textContent !== label) cue.textContent = label;
-    }
-    if (t < .9) armFrame = requestAnimationFrame(tick);
+    const t = Math.min(1, Math.max(0, (now - start) / duration));
+    draw(frameAt(t));
+    if (t < 1) armFrame = requestAnimationFrame(tick);
   }
   tick(start);
 }
-let pulled;
+const armSteps = [
+  [12, '左を重ねて'], [27, '左を引いて'], [12, 'もう一度、左を重ねて'], [27, '左を伸ばす']
+];
+function playArm(draw, duration) {
+  animateArm(draw, duration, t => {
+    const phase = t < .07 ? 0 : t < .31 ? 1 : t < .56 ? 2 : 3;
+    const [frame, label] = armSteps[phase];
+    if (draw === largeArm && cue.textContent !== label) cue.textContent = label;
+    if (!phase) return frame;
+    const from = armSteps[phase - 1][0];
+    const progress = Math.min(1, (t - [0, .07, .31, .56][phase]) / .17);
+    return Math.round(from + (frame - from) * progress);
+  });
+}
+let manualStep;
 function practiceLeft() {
   if (motion.matches) {
     replay.textContent = 'もう一度見る';
-    playArm(largeArm, 3000);
+    playArm(largeArm, 3400);
   } else {
-    largeArm(Number(pulled));
-    cue.textContent = pulled ? '左手を引いて…' : '右手に左手を重ねる';
-    replay.textContent = pulled ? 'もう一度、前へ！' : '左手を引く';
-    pulled = !pulled;
+    const [frame, label] = armSteps[manualStep];
+    largeArm(frame);
+    cue.textContent = label;
+    manualStep = (manualStep + 1) % armSteps.length;
+    replay.textContent = manualStep ? armSteps[manualStep][1] : 'もう一度見る';
   }
 }
 replay.addEventListener('click', practiceLeft);
@@ -715,7 +746,9 @@ let practicing = false;
 let autoplay = motion.matches;
 let practiceVisible = false;
 function showBeat(index) {
-  if (index === currentBeat) return;
+  if (index === currentBeat && index !== 5 && index !== 6) return;
+  if (steps[currentBeat]?.[0] === 3) liftRight(1);
+  if (steps[currentBeat]?.[0] === 4) stackArm(11);
   currentBeat = index;
   const [pose, , instruction] = steps[index];
   poses.forEach((button, n) => button.setAttribute('aria-pressed', String(n === pose)));
@@ -724,11 +757,22 @@ function showBeat(index) {
   practiceLyric.forEach((part, n) => part.classList.toggle('sung', n === [0,1,2,2,2,3,3,4][index]));
   dance.querySelector('.step-copy').textContent = instruction;
   cancelAnimationFrame(armFrame);
+  if (pose === 0) resetArms();
+  if (pose === 3 && motion.matches) {
+    animateArm(liftRight, 460, t => t);
+    return;
+  }
+  if (pose >= 3) liftRight(1);
   if (pose === 5) {
+    stackArm(11);
     if (motion.matches && !leftDemo.open) playArm(smallArm, steps[index][1]);
     return;
   }
-  smallArm(1);
+  if (pose === 4) {
+    if (motion.matches) animateArm(stackArm, 460, t => Math.round(11 * t));
+    else stackArm(11);
+    return;
+  }
   if (motion.matches) {
     if (pose === 2) {
       poses[pose].classList.remove('clap');
@@ -745,7 +789,11 @@ function showBeat(index) {
 function stopLesson(manual = true) {
   if (manual) autoplay = false;
   clearTimeout(lessonTimer);
-  if (practicing) cancelAnimationFrame(armFrame);
+  if (practicing) {
+    cancelAnimationFrame(armFrame);
+    if (steps[currentBeat]?.[0] === 3) liftRight(1);
+    if (steps[currentBeat]?.[0] === 4) stackArm(11);
+  }
   practicing = false;
   demo.setAttribute('aria-pressed', 'false');
   demo.querySelector('span').textContent = '動きを見る';
@@ -755,8 +803,8 @@ poses.forEach((button, index) => button.addEventListener('click', () => {
   if (index === 5) {
     leftDemo.showModal();
     showBeat(steps.length - 1);
-    smallArm(1);
-    pulled = false;
+    smallArm(12);
+    manualStep = 0;
     practiceLeft();
     return;
   }
