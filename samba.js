@@ -922,14 +922,45 @@ const videoDialog = document.querySelector('#lesson-video');
 const videoLink = dance.querySelector('.lesson-actions a');
 const player = videoDialog.querySelector('iframe');
 if (location.protocol !== 'file:') {
+  const lessonTitle = player.title;
+  function openVideo(title, source, link) {
+    track.pause();
+    videoDialog.querySelector('#video-title').textContent = title;
+    player.title = title;
+    videoDialog.querySelector('a').href = link.href;
+    videoDialog.showModal();
+    player.src = source;
+  }
   videoLink.setAttribute('aria-haspopup', 'dialog');
   videoLink.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     stopLesson();
-    videoDialog.showModal();
-    player.src = player.dataset.src;
+    openVideo(lessonTitle, player.dataset.src, videoLink);
   });
+  for (const link of document.querySelectorAll('.event-video')) {
+    const url = new URL(link.href);
+    if (url.hostname !== 'youtu.be' || !/^\/[\w-]{11}$/.test(url.pathname)) continue;
+    const source = new URL('https://www.youtube.com/embed' + url.pathname + '?playsinline=1&autoplay=1');
+    const start = url.searchParams.get('t');
+    if (start) source.searchParams.set('start', start);
+    const event = link.closest('.event');
+    const name = event.querySelector('.event-title').cloneNode(true);
+    name.querySelector('small')?.remove();
+    const title = '信長サンバ｜' + name.textContent.trim();
+    const photo = event.querySelector('.enlarge');
+    const frame = document.createElement('div');
+    frame.className = 'event-shot';
+    const play = document.createElement('button');
+    play.type = 'button';
+    play.className = 'event-play';
+    play.setAttribute('aria-haspopup', 'dialog');
+    play.setAttribute('aria-label', name.textContent.trim() + 'の動画を見る');
+    play.innerHTML = '<svg aria-hidden="true"><use href="#play"/></svg>動画を見る';
+    play.addEventListener('click', () => openVideo(title, source.href, link));
+    photo.before(frame);
+    frame.append(photo, play);
+  }
   videoDialog.addEventListener('close', () => player.removeAttribute('src'));
   videoDialog.addEventListener('click', event => {
     if (event.target === videoDialog) videoDialog.close();

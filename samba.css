@@ -585,7 +585,18 @@ summary:after {
 details[open]>summary:after { transform: rotate(45deg) }
 .event-body { padding: 0 0 20px 4.1em; font-size: 14px }
 .event-body .enlarge { max-width: 320px; border-radius: 5px; overflow: hidden }
-.event-body .enlarge:not(:last-child) { margin-bottom: 8px }
+.event-body > .enlarge:not(:last-child) { margin-bottom: 8px }
+.event-shot { position: relative; max-width: 320px; margin-bottom: 8px }
+.event-shot .enlarge:after { top: 8px; bottom: auto }
+.event-play {
+  position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 45px; padding: 0 20px; border: 2px solid var(--ink); border-radius: 32px;
+  color: var(--ink); background: var(--sun); box-shadow: 0 3px 0 var(--ink);
+  font-size: 16px; font-weight: 800; white-space: nowrap;
+}
+.event-play:is(:hover,:focus-visible) { background: white }
+.event-play:active { transform: translate(-50%, 3px); box-shadow: none }
 .press { --surface: var(--blue); scroll-margin-top: 50px; padding: 0 0 calc(var(--gap) + var(--edge)) }
 .newsprint {
   position: relative; display: grid; grid-template-columns: 30% 1fr; align-items: center; padding: 3% 5%; gap: 5%;
@@ -747,6 +758,9 @@ footer .edge { width: 100%; left: 0; transform: none }
 .viewer form { text-align: right }
 .viewer button { width: 45px; height: 45px; font: 35px/1 sans-serif }
 #lesson-video { width:min(94%, 1000px, calc((100dvh - 116px) * 16 / 9)) }
+#lesson-video form { display:flex; align-items:center; gap:10px; padding-bottom:8px; text-align:left }
+#video-title { flex:1; font-size:clamp(14px, 3.6vw, 20px); font-weight:800; line-height:1.35 }
+#lesson-video button { flex:none; background:white; color:var(--ink); border-radius:50% }
 #lesson-video iframe { display:block; width:100%; aspect-ratio:16/9; border:0; background:black }
 #lesson-video a { color:var(--sun) }
 .viewer img { max-height: 72dvh; object-fit: contain }
@@ -755,7 +769,7 @@ footer .edge { width: 100%; left: 0; transform: none }
   .journal-grid { grid-template-columns: 1fr; gap: 34px }
   .album { position: relative; top: auto; margin: auto; width: min(92%, 470px); padding-top: 0 }
   .event-body { padding-left: 0 }
-  .event-body .enlarge { max-width: 100% }
+  .event-body .enlarge, .event-shot { max-width: 100% }
   .faq { display: block }
   .faq-title { margin-bottom: 36px; text-align: center }
   .contact-grid { display: block; text-align: center }
