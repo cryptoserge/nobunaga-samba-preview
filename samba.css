@@ -543,7 +543,6 @@ main { overflow: clip }
 .print:before { content: ""; position: absolute; z-index: 1; left: 36%; top: -5%; width: 31%; height: 10%; rotate: 8deg; background: repeating-linear-gradient(120deg,#ffd410ed 0 6px,#fff275ed 6px 10px); pointer-events: none }
 .log>p { display: flex; align-items: center; justify-content: space-between }
 .log>p span { font: 800 13px sans-serif; margin-right: 2.4em }
-.log>small { display: block; margin-top: 1em; font-size: 12px; line-height: 1.75; text-wrap: balance }
 .pictured time { color: var(--ink); background: var(--sun); box-shadow: 0 0 0 3px var(--sun); rotate: -4deg; text-align: center }
 .print figcaption { padding: 15px 4px; text-align: center; font-size: 15px }
 .enlarge { display: block; position: relative; width: 100%; cursor: zoom-in }

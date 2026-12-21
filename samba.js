@@ -138,12 +138,7 @@ scatter.addEventListener('animationstart', event => {
   if (introPending) {
     introPending = false;
     soundButton.classList.remove('prompt');
-    if (!introMuted && !document.hidden && (!audioContext || audioContext.state === 'running')) playIntro();
-    else {
-      track.pause();
-      track.currentTime = beforeIntro;
-      soundState(false);
-    }
+    if (!introMuted && !document.hidden && track.paused) playIntro();
   }
 });
 function paintPaper(now) {
@@ -597,7 +592,6 @@ function endOpening(event) {
   if (introPending) {
     introPending = false;
     soundButton.classList.remove('prompt');
-    if (track.paused) track.currentTime = beforeIntro;
     soundButton.hidden = track.paused;
   }
   cancelAnimationFrame(castleFrame);
@@ -1102,143 +1096,53 @@ let currentLine = null;
 
 const soundButton = document.querySelector('.intro-sound');
 const record = song.querySelector('.vinyl');
-let audioContext, introGain, beforeIntro, introPending = false, introMuted = false;
-
-// The 12-second opening mix starts at 74.8s. The first sung "サ" begins near 81s.
+// The opening mix runs from 1:14.8 through the end, at the quieter opening volume.
+const openingAudio = document.querySelector('#intro-audio');
 const leadStart = 74.8;
 const sambaCue = 80.94;
-const handoff = 84.45;
-let leadBuffer, leadSource, vocalGate, seekFrame;
+let introPending = false, introMuted = false;
 
+function songTime() {
+  return track.currentTime + (track === openingAudio ? leadStart : 0);
+}
 function soundState(on) {
   soundButton.setAttribute('aria-pressed', String(on));
   soundButton.title = on ? '音を止める' : '音を出す';
   soundButton.classList.toggle('prompt', introPending && !on && !introMuted);
 }
 function prepareIntro() {
-  if (!track.paused || track !== tracks[0]) return;
+  if (!track.paused || track === tracks[1]) return;
   introPending = true;
   soundButton.hidden = false;
-  track.preload = 'auto';
-  // Buffer the lead-in before the first tap, even on browsers that load by range.
-  beforeIntro = track.currentTime;
-  if (track.readyState) track.currentTime = leadStart;
-  // Use a gain node for iOS, where the device owns the media volume.
-  if (!audioContext && window.AudioContext && !track.src.startsWith('file:')) {
-    audioContext = new AudioContext();
-    const leadUrl = document.querySelector('#intro-audio').href;
-    fetch(leadUrl).then(r => r.arrayBuffer()).then(data => audioContext.decodeAudioData(data))
-      .then(buffer => { leadBuffer = buffer }).catch(() => {});
-    audioContext.onstatechange = () => {
-      if (introPending) soundState(!introMuted && audioContext.state === 'running');
-    };
-  }
-  soundState(!introMuted && (!audioContext || audioContext.state === 'running'));
-}
-function stopLead() {
-  cancelAnimationFrame(seekFrame);
-  seekFrame = null;
-  leadSource?.stop();
-  leadSource = null;
-}
-tracks[0].addEventListener('pause', () => {
-  if (tracks[0].paused) stopLead();
-});
-
-// Only the short excerpt can be heard while Safari loads or seeks the full song.
-function cueVocal(position) {
-  const vocal = tracks[0];
-  const started = performance.now();
-  if (vocalGate) vocalGate.gain.cancelScheduledValues(0).value = 0;
-  else vocal.volume = 0;
-  if (vocal.readyState) vocal.currentTime = position;
-  let previous, leadGain, clipStart;
-  let nextCheck = sambaCue + .8, correction = 0;
-  function align() {
-    if (vocal.paused || track !== vocal) return stopLead();
-    const target = leadSource ? leadStart + audioContext.currentTime - clipStart
-      : position + (performance.now() - started) / 1000;
-    if (!leadSource && leadBuffer && target < leadStart + leadBuffer.duration) {
-      leadSource = audioContext.createBufferSource();
-      leadSource.buffer = leadBuffer;
-      leadGain = audioContext.createGain();
-      leadSource.connect(leadGain).connect(introGain);
-      const offset = Math.max(0, target - leadStart);
-      clipStart = audioContext.currentTime - offset;
-      leadSource.start(0, offset);
-    }
-    const t = vocal.currentTime;
-    if (vocal.readyState && !vocal.seeking) {
-      const drift = target - t;
-      // Measure media latency after the chorus starts, while only the mix is audible.
-      if (t < leadStart - .01 || (!leadSource && Math.abs(drift) > .15)) {
-        vocal.currentTime = target;
-        previous = undefined;
-      } else if (leadSource && target >= nextCheck && target < handoff - .75 && Math.abs(drift) > .025) {
-        correction = Math.max(0, Math.min(.45, correction + drift));
-        vocal.currentTime = target + correction;
-        nextCheck = target + .9;
-        previous = undefined;
-      } else if (vocal.readyState >= 2 && t > previous + .08 && target >= (leadSource ? handoff : sambaCue)) {
-        if (leadSource) {
-          const now = audioContext.currentTime;
-          leadGain.gain.setValueAtTime(1, now).linearRampToValueAtTime(0, now + .04);
-          vocalGate.gain.setValueAtTime(0, now).linearRampToValueAtTime(1, now + .04);
-          leadSource.stop(now + .04);
-          leadSource = null;
-        } else if (vocalGate) vocalGate.gain.value = 1;
-        else vocal.volume = .32;
-        seekFrame = null;
-        return;
-      } else previous ??= t;
-    }
-    seekFrame = requestAnimationFrame(align);
-  }
-  seekFrame = requestAnimationFrame(align);
+  openingAudio.preload = 'auto';
+  soundState(false);
 }
 function playIntro() {
-  // Let the same mix play through the confetti without seeking or restarting.
-  if (!track.paused) return;
-  if (audioContext && !introGain) {
-    introGain = audioContext.createGain();
-    vocalGate = audioContext.createGain();
-    audioContext.createMediaElementSource(track).connect(vocalGate).connect(introGain).connect(audioContext.destination);
-  }
-  if (introGain) introGain.gain.value = .32;
-  // Start on the tap, counting back from the chorus by the time left to confetti.
   const paper = introPending && scatter.getAnimations().find(a => a.animationName === 'paper-in');
   const remaining = paper ? Math.max(0, paper.effect.getTiming().delay - paper.currentTime) / 1000 : 0;
-  const position = sambaCue - remaining;
-  stopLead();
-  cueVocal(position);
+  const previous = track;
+  track = openingAudio;
+  track.currentTime = Math.max(0, sambaCue - leadStart - remaining);
   track.play().catch(error => {
-    if (error.name === 'AbortError') return;
-    stopLead();
-    tracks[0].currentTime = 0;
+    if (error.name === 'AbortError' || track !== openingAudio) return;
+    track = previous;
     soundState(false);
+    updateSong();
   });
 }
 soundButton.addEventListener('click', () => {
-  introMuted = soundButton.getAttribute('aria-pressed') === 'true';
+  introMuted = !track.paused;
   soundState(!introMuted);
-  if (introMuted) {
-    track.pause();
-    if (introPending) track.currentTime = beforeIntro;
-    return;
-  }
-  audioContext?.resume();
-  if (introPending || (vocalGate?.gain.value === 0 && track.currentTime < sambaCue)) return playIntro();
-  if (vocalGate) vocalGate.gain.cancelScheduledValues(0).value = 1;
-  if (track.currentTime && !track.ended) {
-    track.play().catch(() => soundState(false));
-  } else playIntro();
+  if (introMuted) return track.pause();
+  if (introPending || track !== openingAudio || track.ended) return playIntro();
+  track.play().catch(() => soundState(false));
 });
 // One turn every eight seconds, with the audio as the only clock.
 let recordFrame, recordVisible = false;
 function syncRecord() {
   cancelAnimationFrame(recordFrame);
   if (!motion.matches) return;
-  record.style.rotate = (track.currentTime % 8) * 45 + 'deg';
+  record.style.rotate = (songTime() % 8) * 45 + 'deg';
   if (recordVisible && !track.paused) recordFrame = requestAnimationFrame(syncRecord);
 }
 new IntersectionObserver(([entry]) => {
@@ -1253,7 +1157,7 @@ function centerLine() {
   lyrics.scrollTo({ top, behavior: motion.matches ? 'smooth' : 'auto' });
 }
 function updateSong() {
-  const t = track.currentTime;
+  const t = songTime();
   elapsed.textContent = Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
   progress.value = t;
   progress.setAttribute('aria-valuetext', elapsed.textContent);
@@ -1275,16 +1179,13 @@ function showLyrics(open) {
   centerLine();
 }
 function startSong() {
-  stopLead();
-  if (vocalGate) vocalGate.gain.cancelScheduledValues(0).value = 1;
+  if (track === openingAudio && track.ended) {
+    track = tracks[0];
+    track.currentTime = 0;
+  }
   if (introPending || !track.currentTime || track.ended) soundButton.hidden = true;
   soundButton.classList.remove('prompt');
   introPending = false;
-  audioContext?.resume();
-  if (soundButton.hidden) {
-    if (introGain) introGain.gain.value = 1;
-    else if (tracks[0].volume !== 1) tracks[0].volume = 1;
-  }
   songError.hidden = true;
   track.play().catch(error => {
     if (error.name !== 'AbortError') songError.hidden = false;
@@ -1296,16 +1197,18 @@ function updatePlayback() {
   if (track.ended) soundButton.hidden = true;
   playSong.setAttribute('aria-label', track.paused ? '再生' : '一時停止');
 }
-tracks.forEach((audio,i) => {
+for (const audio of [...tracks, openingAudio]) {
   for (const event of ['play','pause','ended']) audio.addEventListener(event, updatePlayback);
   for (const event of ['playing','pause','seeked']) audio.addEventListener(event, syncRecord);
   for (const event of ['timeupdate','seeked']) audio.addEventListener(event, updateSong);
+}
+tracks.forEach((audio,i) => {
   switches[i].addEventListener('click', () => {
     if (audio === track) return;
     introPending = false;
     soundButton.hidden = true;
     const resume = !track.paused;
-    const time = track.currentTime;
+    const time = songTime();
     track.pause();
     track = audio;
     switches.forEach((button,j) => button.setAttribute('aria-pressed', String(i === j)));
@@ -1318,18 +1221,21 @@ playSong.addEventListener('click', () => {
   if (!track.currentTime || track.ended) showLyrics(true);
   startSong();
 });
+function seekSong(time, play) {
+  if (track === openingAudio && time < leadStart) {
+    track.pause();
+    track = tracks[0];
+    soundButton.hidden = true;
+  }
+  track.currentTime = time - (track === openingAudio ? leadStart : 0);
+  if (play && track.paused) startSong();
+}
 song.querySelector('.chorus').addEventListener('click', () => {
   follow.hidden = true;
-  track.currentTime = +lines[13].dataset.at;
-  startSong();
+  seekSong(+lines[13].dataset.at, true);
 });
 progress.addEventListener('input', () => {
-  if (seekFrame) {
-    stopLead();
-    if (vocalGate) vocalGate.gain.cancelScheduledValues(0).value = 1;
-    else track.volume = .32;
-  }
-  track.currentTime = +progress.value;
+  seekSong(+progress.value, !track.paused);
   updateSong();
 });
 expandLyrics.addEventListener('click', () => showLyrics(lyrics.hidden));
