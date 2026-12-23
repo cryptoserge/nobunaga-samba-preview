@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="108" fill="#ffda26"/>
+  <g transform="translate(319 134) rotate(-9) scale(1.53)">
+  <g id="helmet" stroke="none">
+  <circle fill="#141109" r="46"/>
+  <path fill="#e32f0a" d="M-47-20Q-29-93 37-58Q49-49 52-34L62-37L67-29L57-24L68-27L74-20L55-14L72-16L80-8L48-2L42-21L-43-17L-48 3L-69 0L-63-9L-50-8L-63-12L-58-20L-47-17L-54-22L-50-29L-41-27Z"/>
+  <circle cy="-40" r="10" fill="#ffda26"/>
+  <g fill="white"><circle cx="-13" r="12"/><circle cx="23" r="12"/></g>
+  <circle fill="#141109" cx="-7" cy="-1" r="6"/><circle fill="#141109" cx="29" cy="-1" r="6"/>
+  </g>
+  </g>
+  <path fill="#0b2458" fill-rule="evenodd" d="M22 232 171 54 222 88 178 157 180 462 83 441 124 224 66 279Z
+  M198 176 467 133 475 191 203 232Z
+  M237 246 441 215 437 250 240 282Z
+  M239 300 439 270 438 305 242 334Z
+  M211 355 426 324 464 346 451 434 218 471Z
+  M286 391 287 418 385 403 387 375Z"/>
+</svg>

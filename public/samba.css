@@ -704,6 +704,10 @@ footer .edge { width: 100%; left: 0; transform: none }
 .contact-grid h2 { font-size: clamp(24px, 2.5vw, 42px); margin-bottom: 12px }
 .contact-grid p { font-size: 14px; max-width: 35em }
 .contact-button { white-space: nowrap }
+.privacy { font-size: 13px; padding-bottom: 10px }
+.privacy summary { display: flex; gap: 10px; align-items: center; min-height: 44px }
+.privacy p { max-width: 62em; margin-bottom: 1em }
+.privacy a { text-decoration: underline; text-underline-offset: .2em }
 @font-face { font-family: Credits; src: url("assets/dela-credits.woff2") format("woff2"); font-display: swap }
 .credits { border-block: 1px solid #1a28506e; scroll-margin-top: 76px; container-type: inline-size }
 .credits summary { justify-content:center; position:relative; font:400 clamp(16px,2cqw,24px)/1.5 Credits,var(--display) }
